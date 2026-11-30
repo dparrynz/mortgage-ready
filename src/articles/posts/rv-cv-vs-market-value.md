@@ -3,7 +3,7 @@ title: "RV, CV, asking price and registered valuations: what the numbers actuall
 description: A CV is a council rating value, not a price guide. Here's what RVs, asking prices, online estimates and bank valuations mean, and how to judge what to offer.
 date: 2026-12-01
 guide: borrow-checker
-draft: true
+draft: false
 ---
 None of these numbers tells you what a home is worth today on its own. A **CV or RV** is the council's rating value, set at a fixed date in the past so it can share out rates. An **asking price** (if there is one) is the seller's starting point. A **registered valuation** is an independent opinion of market value, usually ordered because your bank needs it. The best guide to what a home will actually sell for is **recent sales of similar homes nearby**.
 
