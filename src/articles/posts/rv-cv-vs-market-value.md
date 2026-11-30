@@ -50,7 +50,7 @@ Banks often start with their own automated valuation. They're more likely to ask
 - the **price is well above** the bank's automated estimate
 - the property is **unusual**, such as a lifestyle block, or something with a mixed use
 
-Costs are commonly around $800 to $1,250, and the inspection and report can take a week or so. Build that time into your finance condition.
+The cost depends on the type of property, its size and its location, and the inspection and report can take a week or so. Build that time into your finance condition.
 
 ## What happens if the valuation comes in low?
 
