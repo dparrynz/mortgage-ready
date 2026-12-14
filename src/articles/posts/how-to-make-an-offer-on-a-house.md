@@ -3,7 +3,7 @@ title: "How to make an offer that wins: price, conditions and why your lawyer sh
 description: The highest offer doesn't always win. Here's how price, conditions, timeframes and your lawyer's review work together to make a strong offer on a home.
 date: 2026-12-15
 guide: journey
-draft: true
+draft: false
 ---
 A winning offer isn't always the highest one. Sellers weigh the **price** against how **certain** and **simple** the deal looks: how many conditions you've added, how long they run, the settlement date and the deposit. A slightly lower offer with fewer, shorter conditions often beats a higher one that could still fall over in three weeks' time.
 
