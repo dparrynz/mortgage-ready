@@ -7,8 +7,9 @@
 //   REMINDERS_SECRET   required. Its hash is stored in Supabase (see
 //                      supabase/key_dates.sql); without it the database
 //                      refuses to hand over anything.
-//   CRON_SECRET        optional. When set, only Vercel's own cron call is
-//                      accepted.
+//   CRON_SECRET        required on the live site (the job refuses to run
+//                      without it). Vercel sends it with its own cron call,
+//                      and anyone else calling this URL is refused.
 //
 // It never holds a master database key. It can only read the email and dates
 // of people with reminders on, and tick a reminder off as sent.
@@ -102,6 +103,13 @@ This reminder uses the dates you entered, so always confirm them with your solic
 
 export default async function handler(req, res) {
   const cronSecret = process.env.CRON_SECRET;
+  // On the live site this job sends emails, so it only runs for Vercel's own
+  // cron call. Without CRON_SECRET anyone could trigger it, so refuse instead.
+  if (!cronSecret && process.env.VERCEL_ENV === 'production') {
+    console.error('CRON_SECRET is not set; refusing to run reminders until it is');
+    res.status(500).json({ error: 'Reminders not configured' });
+    return;
+  }
   if (cronSecret && req.headers.authorization !== `Bearer ${cronSecret}`) {
     res.status(401).json({ error: 'Unauthorized' });
     return;

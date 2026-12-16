@@ -5,7 +5,8 @@
 // Environment variables (Vercel project -> Settings -> Environment Variables):
 //   RESEND_API_KEY        required. "From" address must be on a domain verified in Resend.
 //   TURNSTILE_SECRET_KEY  Cloudflare Turnstile secret for the site key used on the
-//                         form. When set, every submission must pass the bot check.
+//                         form. Every submission must pass the bot check. Required
+//                         on the live site, which refuses enquiries without it.
 
 const NOTIFY_TO = 'dparry@mikepero.co.nz';
 const FROM = 'First Home Playbook <noreply@parryfs.com>';
@@ -31,7 +32,15 @@ function originAllowed(req) {
 
 async function verifyTurnstile(token, ip) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return true; // not configured yet; the honeypot still applies
+  if (!secret) {
+    // On the live site a missing key means every request would skip the bot
+    // check, so refuse instead. Previews and local runs carry on without it.
+    if (process.env.VERCEL_ENV === 'production') {
+      console.error('TURNSTILE_SECRET_KEY is not set; refusing enquiries until it is');
+      return false;
+    }
+    return true;
+  }
   if (!token) return false;
   const body = new URLSearchParams({ secret, response: token });
   if (ip) body.append('remoteip', ip);
