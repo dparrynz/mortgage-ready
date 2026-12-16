@@ -200,7 +200,19 @@ const supabase = (() => {
     return { data: data?.[0] ?? null, error: null };
   };
 
-  // Handle OAuth callback
+  // What the last email link was for, so the app can react to it:
+  // 'recovery' when a password reset link was opened, 'expired' when an
+  // email link had expired or was already used. Several components check for
+  // a callback on load, so the result is kept here and announced with an
+  // event, and the password screen picks it up whichever one ran first.
+  let linkOutcome = null;
+  const announceLink = (outcome) => {
+    linkOutcome = outcome;
+    try { window.dispatchEvent(new CustomEvent('pfs-auth-link', { detail: outcome })); } catch (e) {}
+  };
+  const takeLinkOutcome = () => { const o = linkOutcome; linkOutcome = null; return o; };
+
+  // Handle OAuth, email confirmation and password reset callbacks
   const handleOAuthCallback = async () => {
     const hash = window.location.hash;
     if (hash && hash.includes('access_token')) {
@@ -214,12 +226,34 @@ const supabase = (() => {
       storeSession(session);
       // Remove the tokens from the address bar and browser history
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      if (params.get('type') === 'recovery') announceLink('recovery');
       return true;
+    }
+    if (hash && hash.includes('error_code=')) {
+      const params = new URLSearchParams(hash.substring(1));
+      if (params.get('error_code') === 'otp_expired' || params.get('error') === 'access_denied') {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        announceLink('expired');
+      }
     }
     return false;
   };
 
-  return { signInWithGoogle, signInWithEmail, signUpWithEmail, signOut, getUser, saveScenario, getScenarios, deleteScenario, saveJourneyProgress, getJourneyProgress, saveKeyDates, getKeyDates, handleOAuthCallback };
+  // Set a new password for the signed-in account (used after a reset link).
+  // Supabase applies its own password rules too.
+  const updatePassword = async (password) => {
+    const session = await getSession();
+    if (!session?.access_token) return { error: 'This reset link has expired. Please request a new one from Sign in.' };
+    const auth = { ...headers, 'Authorization': `Bearer ${session.access_token}` };
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, { method: 'PUT', headers: auth, body: JSON.stringify({ password }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { error: data.msg || data.message || data.error_description || 'Could not update your password. Please try again.' };
+    // Sign out every other device, in case someone else knew the old password
+    try { await fetch(`${SUPABASE_URL}/auth/v1/logout?scope=others`, { method: 'POST', headers: auth }); } catch (e) {}
+    return { error: null };
+  };
+
+  return { signInWithGoogle, signInWithEmail, signUpWithEmail, signOut, getUser, saveScenario, getScenarios, deleteScenario, saveJourneyProgress, getJourneyProgress, saveKeyDates, getKeyDates, handleOAuthCallback, takeLinkOutcome, updatePassword };
 })();
 
 // ─── WINDOW WIDTH HOOK ───────────────────────────────────────────────────────
@@ -488,6 +522,113 @@ function useAuth() {
   return { user, loading, signOut, refreshUser };
 }
 
+// ─── PASSWORD RESET SCREEN ───────────────────────────────────────────────────
+// Opens by itself when someone arrives from a password reset email, so they
+// can choose a new password. Also explains when an email link has expired.
+const passwordRules = (p) => ({
+  length: p.length >= 8,
+  uppercase: /[A-Z]/.test(p),
+  number: /[0-9]/.test(p),
+  special: /[^A-Za-z0-9]/.test(p),
+});
+
+function PasswordResetModal() {
+  const [view, setView] = useState(null); // null | 'recovery' | 'expired' | 'done'
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const pick = () => { const o = supabase.takeLinkOutcome(); if (o) setView(o); };
+    pick();
+    window.addEventListener('pfs-auth-link', pick);
+    return () => window.removeEventListener('pfs-auth-link', pick);
+  }, []);
+
+  if (!view) return null;
+
+  const checks = passwordRules(password);
+  const valid = Object.values(checks).every(Boolean);
+  const close = () => { setView(null); setPassword(''); setConfirm(''); setError(''); };
+
+  const save = async () => {
+    setError('');
+    if (!valid) { setError('Please meet all password requirements'); return; }
+    if (password !== confirm) { setError("The two passwords don't match"); return; }
+    setSaving(true);
+    const { error: err } = await supabase.updatePassword(password);
+    setSaving(false);
+    if (err) { setError(err); return; }
+    setPassword(''); setConfirm('');
+    setView('done');
+  };
+
+  const Check = ({ ok, label }) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: ok ? C.green : C.textSecondary }}>
+      <i className={`ti ti-${ok ? 'check' : 'circle'}`} style={{ fontSize: '14px' }} />
+      {label}
+    </div>
+  );
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2100, padding: '1rem' }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="pfs-reset-title" style={{ background: 'white', borderRadius: '24px', padding: 'clamp(1.5rem, 5vw, 2.5rem)', maxWidth: '440px', width: '100%', boxSizing: 'border-box', boxShadow: '0 20px 60px rgba(0,0,0,0.3)', maxHeight: '90dvh', overflowY: 'auto' }}>
+        {view === 'recovery' ? (
+          <>
+            <h3 id="pfs-reset-title" style={{ fontSize: '22px', fontWeight: '500', margin: '0 0 0.5rem', color: C.textPrimary }}>Choose a new password</h3>
+            <p style={{ fontSize: '14px', color: C.textSecondary, lineHeight: '1.6', margin: '0 0 1.5rem' }}>
+              Enter a new password for your account. You'll be signed out on any other devices.
+            </p>
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{ ...labelStyle, marginBottom: '0.5rem' }}>New password</label>
+              <div style={{ ...inputWrap, padding: '0.875rem 1rem' }}>
+                <input type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" style={{ ...inputStyle, fontSize: '15px' }} />
+              </div>
+            </div>
+            <div style={{ marginBottom: '0.75rem' }}>
+              <label style={{ ...labelStyle, marginBottom: '0.5rem' }}>Confirm new password</label>
+              <div style={{ ...inputWrap, padding: '0.875rem 1rem' }}>
+                <input type="password" autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="••••••••" style={{ ...inputStyle, fontSize: '15px' }} onKeyDown={e => e.key === 'Enter' && save()} />
+              </div>
+            </div>
+            {password.length > 0 && (
+              <div style={{ background: C.inputBg, borderRadius: '10px', padding: '0.875rem', marginBottom: '1.25rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                <Check ok={checks.length} label="8+ characters" />
+                <Check ok={checks.uppercase} label="Uppercase letter" />
+                <Check ok={checks.number} label="Number" />
+                <Check ok={checks.special} label="Special character" />
+              </div>
+            )}
+            {error && <p style={{ fontSize: '13px', color: C.red, margin: '0 0 1rem', padding: '0.75rem', background: '#FFEBEE', borderRadius: '8px' }}>{error}</p>}
+            <button onClick={save} disabled={saving} style={{ ...primaryBtn, width: '100%', opacity: saving ? 0.7 : 1 }}>
+              {saving ? 'Please wait...' : 'Save new password'}
+            </button>
+            <button onClick={close} style={{ background: 'none', border: 'none', color: C.blue, cursor: 'pointer', fontSize: '14px', marginTop: '1rem', fontWeight: '500', width: '100%' }}>
+              Not now
+            </button>
+          </>
+        ) : (
+          <div style={{ textAlign: 'center', padding: '1rem 0' }}>
+            <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: C.accentLight, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
+              <i className={`ti ti-${view === 'done' ? 'check' : 'clock'}`} style={{ fontSize: '32px', color: C.textPrimary }} />
+            </div>
+            <h3 id="pfs-reset-title" style={{ fontSize: '20px', fontWeight: '500', margin: '0 0 0.75rem', color: C.textPrimary }}>
+              {view === 'done' ? 'Password updated' : 'This link has expired'}
+            </h3>
+            <p style={{ fontSize: '14px', color: C.textSecondary, lineHeight: '1.6', margin: '0 0 1.5rem' }}>
+              {view === 'done'
+                ? "You're signed in with your new password, and signed out on any other devices."
+                : 'Email links only work once and expire after an hour. Open Sign in to request a new one.'}
+            </p>
+            <button onClick={close} style={{ ...primaryBtn, width: '100%' }}>{view === 'done' ? 'Done' : 'Got it'}</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ─── AUTH MODAL ──────────────────────────────────────────────────────────────
 function AuthModal({ onClose, onSuccess }) {
   const [mode, setMode] = useState('signin'); // signin | signup | forgot | confirm
@@ -558,7 +699,9 @@ function AuthModal({ onClose, onSuccess }) {
       const res = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
         method: 'POST',
         headers: { 'apikey': SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, redirect_to: 'https://parryfs.com', gotrue_meta_security: { captcha_token: turnstileToken } })
+        // Back to whichever domain the person is on. It must be on the
+        // Supabase redirect allow list, otherwise Supabase uses the Site URL.
+        body: JSON.stringify({ email, redirect_to: window.location.origin, gotrue_meta_security: { captcha_token: turnstileToken } })
       });
       setLoading(false);
       if (res.ok) { setMode('confirm'); setConfirmEmail(email); }
@@ -3557,6 +3700,9 @@ export default function App({ prerender = false }) { // eslint-disable-line no-u
           First Home Playbook and Borrow Checker · parryfs.com · General information only · <a href="/privacy" onClick={e => { e.preventDefault(); handleSetActiveTab('privacy'); }} style={{ color: C.textMuted, fontSize: '13px', textDecoration: 'underline' }}>Privacy Policy</a> · <a href="/terms" onClick={e => { e.preventDefault(); handleSetActiveTab('terms'); }} style={{ color: C.textMuted, fontSize: '13px', textDecoration: 'underline' }}>Terms of Use</a>
         </p>
       </div>
+
+      {/* Opens by itself after a password reset or expired email link */}
+      <PasswordResetModal />
 
       {/* Auth Modal */}
       {showAuthModal && (
