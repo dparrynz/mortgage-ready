@@ -253,7 +253,32 @@ const supabase = (() => {
     return { error: null };
   };
 
-  return { signInWithGoogle, signInWithEmail, signUpWithEmail, signOut, getUser, saveScenario, getScenarios, deleteScenario, saveJourneyProgress, getJourneyProgress, saveKeyDates, getKeyDates, handleOAuthCallback, takeLinkOutcome, updatePassword };
+  // Delete the signed-in person's account and everything saved with it (see
+  // supabase/delete_my_account.sql). The database works out whose account it
+  // is from the sign-in token, so nothing here can name another account.
+  const deleteMyAccount = async () => {
+    const session = await getSession();
+    if (!session?.access_token) return { error: 'Please sign in again, then try once more.' };
+    let res;
+    try {
+      res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/delete_my_account`, {
+        method: 'POST',
+        headers: { ...headers, 'Authorization': `Bearer ${session.access_token}` },
+        body: '{}',
+      });
+    } catch (e) {
+      return { error: "We couldn't reach the server. Check your connection and try again." };
+    }
+    if (!res.ok) return { error: 'Your account could not be deleted. Please try again, or email dan@parryfs.com and we will do it for you.' };
+    // The account is gone. Clear this device too: the sign-in and the copies
+    // of key dates and journey ticks kept here for signed-out use.
+    for (const k of ['sb_session', 'fhp_key_dates_v1', 'fhp_journey_progress_v1']) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    }
+    return { error: null };
+  };
+
+  return { signInWithGoogle, signInWithEmail, signUpWithEmail, signOut, getUser, saveScenario, getScenarios, deleteScenario, saveJourneyProgress, getJourneyProgress, saveKeyDates, getKeyDates, handleOAuthCallback, takeLinkOutcome, updatePassword, deleteMyAccount };
 })();
 
 // ─── WINDOW WIDTH HOOK ───────────────────────────────────────────────────────
@@ -1187,9 +1212,69 @@ function SavedScenarios({ onClose, onLoad }) {
   );
 }
 
+// ─── DELETE ACCOUNT ──────────────────────────────────────────────────────────
+// Deletes the account and everything saved with it, after the person types
+// DELETE to confirm. The privacy policy promises this can be done in the app.
+function DeleteAccountModal({ email, onClose, onDeleted }) {
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState(false);
+  const ready = typed.trim().toUpperCase() === 'DELETE';
+
+  const confirmDelete = async () => {
+    if (!ready || busy) return;
+    setBusy(true); setError('');
+    const { error: err } = await supabase.deleteMyAccount();
+    setBusy(false);
+    if (err) { setError(err); return; }
+    setDone(true);
+  };
+
+  const finish = () => { if (done) onDeleted(); else onClose(); };
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2100, padding: '1rem' }} onClick={busy ? undefined : finish}>
+      <div role="dialog" aria-modal="true" aria-labelledby="pfs-delete-title" style={{ background: 'white', borderRadius: '24px', padding: 'clamp(1.5rem, 5vw, 2.5rem)', maxWidth: '440px', width: '100%', boxSizing: 'border-box', boxShadow: '0 20px 60px rgba(0,0,0,0.3)', maxHeight: '90dvh', overflowY: 'auto' }} onClick={e => e.stopPropagation()}>
+        {done ? (
+          <div style={{ textAlign: 'center', padding: '1rem 0' }}>
+            <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: C.accentLight, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
+              <i className="ti ti-check" style={{ fontSize: '32px', color: C.textPrimary }} />
+            </div>
+            <h3 id="pfs-delete-title" style={{ fontSize: '20px', fontWeight: '500', margin: '0 0 0.75rem', color: C.textPrimary }}>Your account has been deleted</h3>
+            <p style={{ fontSize: '14px', color: C.textSecondary, lineHeight: '1.6', margin: '0 0 1.5rem' }}>
+              Your account and everything saved with it are gone, and you won't get any more reminder emails. You can still use every calculator without an account.
+            </p>
+            <button onClick={finish} style={{ ...primaryBtn, width: '100%' }}>Close</button>
+          </div>
+        ) : (
+          <>
+            <h3 id="pfs-delete-title" style={{ fontSize: '22px', fontWeight: '500', margin: '0 0 0.75rem', color: C.textPrimary }}>Delete your account?</h3>
+            <p style={{ fontSize: '14px', color: C.textSecondary, lineHeight: '1.6', margin: '0 0 1rem' }}>
+              This permanently deletes the account for <strong style={{ color: C.textPrimary, overflowWrap: 'anywhere' }}>{email}</strong>, along with your saved scenarios, journey checklist and key dates, and stops any reminder emails. It can't be undone.
+            </p>
+            <label htmlFor="pfs-delete-confirm" style={{ ...labelStyle, marginBottom: '0.5rem' }}>Type DELETE to confirm</label>
+            <div style={{ ...inputWrap, padding: '0.875rem 1rem', marginBottom: '1rem' }}>
+              <input id="pfs-delete-confirm" type="text" autoComplete="off" autoCapitalize="characters" value={typed} onChange={e => setTyped(e.target.value)} placeholder="DELETE" style={{ ...inputStyle, fontSize: '15px' }} onKeyDown={e => e.key === 'Enter' && confirmDelete()} />
+            </div>
+            {error && <p style={{ fontSize: '13px', color: C.red, margin: '0 0 1rem', padding: '0.75rem', background: '#FFEBEE', borderRadius: '8px' }}>{error}</p>}
+            <button onClick={confirmDelete} disabled={!ready || busy} style={{ ...primaryBtn, width: '100%', opacity: (!ready || busy) ? 0.5 : 1, cursor: (!ready || busy) ? 'not-allowed' : 'pointer' }}>
+              {busy ? 'Deleting...' : 'Delete my account'}
+            </button>
+            <button onClick={onClose} disabled={busy} style={{ background: 'none', border: 'none', color: C.blue, cursor: 'pointer', fontSize: '14px', marginTop: '1rem', fontWeight: '500', width: '100%' }}>
+              Cancel
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ─── USER MENU ───────────────────────────────────────────────────────────────
 function UserMenu({ user, onSignOut, onSavedScenarios }) {
   const [open, setOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const initial = (user?.email || '?')[0].toUpperCase();
 
   return (
@@ -1240,8 +1325,25 @@ function UserMenu({ user, onSignOut, onSavedScenarios }) {
               <i className="ti ti-logout" style={{ fontSize: '16px' }} />
               Sign out
             </button>
+            <button
+              onClick={() => { setOpen(false); setDeleting(true); }}
+              style={{ width: '100%', background: 'none', border: 'none', padding: '0.75rem 1rem', textAlign: 'left', cursor: 'pointer', fontSize: '13px', color: C.textSecondary, display: 'flex', alignItems: 'center', gap: '10px', borderTop: `1px solid ${C.borderLight}` }}
+              onMouseEnter={e => e.currentTarget.style.background = C.inputBg}
+              onMouseLeave={e => e.currentTarget.style.background = 'none'}
+            >
+              <i className="ti ti-trash" style={{ fontSize: '16px' }} />
+              Delete my account
+            </button>
           </div>
         </>
+      )}
+
+      {deleting && (
+        <DeleteAccountModal
+          email={user?.email}
+          onClose={() => setDeleting(false)}
+          onDeleted={() => { setDeleting(false); onSignOut(); }}
+        />
       )}
     </div>
   );
