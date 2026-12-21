@@ -62,6 +62,9 @@ const supabase = (() => {
   };
 
   const signInWithGoogle = async () => {
+    // Remember that this tab started a Google sign-in, so the tokens that come
+    // back are accepted. Tokens in a link this tab didn't ask for are ignored.
+    try { sessionStorage.setItem('pfs_oauth_started', String(Date.now())); } catch (e) {}
     const redirectUrl = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(window.location.origin)}`;
     window.location.href = redirectUrl;
   };
@@ -217,6 +220,24 @@ const supabase = (() => {
     const hash = window.location.hash;
     if (hash && hash.includes('access_token')) {
       const params = new URLSearchParams(hash.substring(1));
+      const type = params.get('type');
+      // Email links (confirm sign-up, reset password) open in a new tab, so
+      // they can't be matched to a request; they are accepted, and the app
+      // then shows which account is signed in. Any other sign-in tokens are
+      // only accepted when this tab started a Google sign-in in the last 15
+      // minutes, so a link carrying someone else's tokens can't sign a
+      // visitor into that person's account.
+      const emailLink = ['signup', 'recovery', 'magiclink', 'email_change', 'invite'].includes(type);
+      let requested = false;
+      try {
+        const started = Number(sessionStorage.getItem('pfs_oauth_started'));
+        requested = started > 0 && Date.now() - started < 15 * 60 * 1000;
+        sessionStorage.removeItem('pfs_oauth_started');
+      } catch (e) {}
+      if (!emailLink && !requested) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        return false;
+      }
       const session = {
         access_token: params.get('access_token'),
         refresh_token: params.get('refresh_token'),
@@ -226,7 +247,8 @@ const supabase = (() => {
       storeSession(session);
       // Remove the tokens from the address bar and browser history
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
-      if (params.get('type') === 'recovery') announceLink('recovery');
+      if (type === 'recovery') announceLink('recovery');
+      else if (emailLink) announceLink('email-signin');
       return true;
     }
     if (hash && hash.includes('error_code=')) {
@@ -558,11 +580,12 @@ const passwordRules = (p) => ({
 });
 
 function PasswordResetModal() {
-  const [view, setView] = useState(null); // null | 'recovery' | 'expired' | 'done'
+  const [view, setView] = useState(null); // null | 'recovery' | 'email-signin' | 'expired' | 'done'
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [email, setEmail] = useState('');
 
   useEffect(() => {
     const pick = () => { const o = supabase.takeLinkOutcome(); if (o) setView(o); };
@@ -571,7 +594,43 @@ function PasswordResetModal() {
     return () => window.removeEventListener('pfs-auth-link', pick);
   }, []);
 
+  // Show which account the email link signed in to, so nobody ends up in an
+  // account that isn't theirs without noticing.
+  useEffect(() => {
+    if (view !== 'recovery' && view !== 'email-signin') return;
+    let live = true;
+    supabase.getUser().then(u => { if (live) setEmail(u?.email || ''); });
+    return () => { live = false; };
+  }, [view]);
+
   if (!view) return null;
+
+  const notMe = async () => {
+    await supabase.signOut();
+    window.location.reload();
+  };
+
+  if (view === 'email-signin') {
+    return (
+      <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2100, padding: '1rem' }}>
+        <div role="dialog" aria-modal="true" aria-labelledby="pfs-signin-title" style={{ background: 'white', borderRadius: '24px', padding: 'clamp(1.5rem, 5vw, 2.5rem)', maxWidth: '440px', width: '100%', boxSizing: 'border-box', boxShadow: '0 20px 60px rgba(0,0,0,0.3)', textAlign: 'center' }}>
+          <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: C.accentLight, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
+            <i className="ti ti-check" style={{ fontSize: '32px', color: C.textPrimary }} />
+          </div>
+          <h3 id="pfs-signin-title" style={{ fontSize: '20px', fontWeight: '500', margin: '0 0 0.75rem', color: C.textPrimary }}>You're signed in</h3>
+          <p style={{ fontSize: '14px', color: C.textSecondary, lineHeight: '1.6', margin: '0 0 1.5rem' }}>
+            {email
+              ? <>You're signed in as <strong style={{ color: C.textPrimary, overflowWrap: 'anywhere' }}>{email}</strong>. If that isn't your email address, sign out now.</>
+              : 'Checking your account...'}
+          </p>
+          <button onClick={() => setView(null)} style={{ ...primaryBtn, width: '100%' }}>Continue</button>
+          <button onClick={notMe} style={{ background: 'none', border: 'none', color: C.blue, cursor: 'pointer', fontSize: '14px', marginTop: '1rem', fontWeight: '500', width: '100%' }}>
+            That's not me, sign out
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const checks = passwordRules(password);
   const valid = Object.values(checks).every(Boolean);
@@ -603,7 +662,9 @@ function PasswordResetModal() {
           <>
             <h3 id="pfs-reset-title" style={{ fontSize: '22px', fontWeight: '500', margin: '0 0 0.5rem', color: C.textPrimary }}>Choose a new password</h3>
             <p style={{ fontSize: '14px', color: C.textSecondary, lineHeight: '1.6', margin: '0 0 1.5rem' }}>
-              Enter a new password for your account. You'll be signed out on any other devices.
+              {email
+                ? <>Enter a new password for <strong style={{ color: C.textPrimary, overflowWrap: 'anywhere' }}>{email}</strong>. You'll be signed out on any other devices.</>
+                : "Enter a new password for your account. You'll be signed out on any other devices."}
             </p>
             <div style={{ marginBottom: '1rem' }}>
               <label style={{ ...labelStyle, marginBottom: '0.5rem' }}>New password</label>
@@ -632,6 +693,11 @@ function PasswordResetModal() {
             <button onClick={close} style={{ background: 'none', border: 'none', color: C.blue, cursor: 'pointer', fontSize: '14px', marginTop: '1rem', fontWeight: '500', width: '100%' }}>
               Not now
             </button>
+            {email && (
+              <button onClick={notMe} style={{ background: 'none', border: 'none', color: C.textSecondary, cursor: 'pointer', fontSize: '13px', marginTop: '0.25rem', width: '100%' }}>
+                That's not my email, sign out
+              </button>
+            )}
           </>
         ) : (
           <div style={{ textAlign: 'center', padding: '1rem 0' }}>
