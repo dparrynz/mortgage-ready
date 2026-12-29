@@ -118,13 +118,22 @@ const supabase = (() => {
     return await res.json();
   };
 
-  const saveScenario = async (name, inputs, results) => {
+  // Only these three figures are ever saved with a scenario. Income, expenses,
+  // debts and anything else in the results stay in the browser, so the
+  // database never holds them. Don't add to this list without updating the
+  // privacy policy.
+  const scenarioSummary = (results) => {
+    const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+    return { maxLoan: num(results?.maxLoan), maxPurchase: num(results?.maxPurchase), depositPct: num(results?.depositPct) };
+  };
+
+  const saveScenario = async (name, results) => {
     const session = await getSession();
     if (!session?.access_token) return { error: 'Not logged in' };
     const res = await fetch(`${SUPABASE_URL}/rest/v1/saved_scenarios`, {
       method: 'POST',
       headers: { ...headers, 'Authorization': `Bearer ${session.access_token}`, 'Prefer': 'return=representation' },
-      body: JSON.stringify({ name, inputs, results, user_id: userIdFrom(session) })
+      body: JSON.stringify({ name, inputs: {}, results: scenarioSummary(results), user_id: userIdFrom(session) })
     });
     const data = await res.json();
     return res.ok ? { data, error: null } : { data: null, error: data };
@@ -1265,9 +1274,9 @@ function SavedScenarios({ onClose, onLoad }) {
                   </div>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', fontSize: '12px' }}>
-                  <div><span style={{ color: C.textSecondary }}>Loan</span><br /><strong>${(s.results?.loan || 0).toLocaleString('en-NZ')}</strong></div>
-                  <div><span style={{ color: C.textSecondary }}>Deposit</span><br /><strong>{s.results?.lvr ? (100 - s.results.lvr).toFixed(1) : 0}%</strong></div>
-                  <div><span style={{ color: C.textSecondary }}>Result</span><br /><strong style={{ color: s.results?.umiPass && s.results?.dtiPass ? C.green : C.orange }}>{s.results?.umiPass && s.results?.dtiPass ? 'Pass' : 'Review'}</strong></div>
+                  <div><span style={{ color: C.textSecondary }}>Maximum loan</span><br /><strong>{s.results?.maxLoan != null ? `$${s.results.maxLoan.toLocaleString('en-NZ')}` : 'Not saved'}</strong></div>
+                  <div><span style={{ color: C.textSecondary }}>Purchase price</span><br /><strong>{s.results?.maxPurchase != null ? `$${s.results.maxPurchase.toLocaleString('en-NZ')}` : 'Not saved'}</strong></div>
+                  <div><span style={{ color: C.textSecondary }}>Deposit</span><br /><strong>{s.results?.depositPct != null ? `${s.results.depositPct.toFixed(1)}%` : 'Not saved'}</strong></div>
                 </div>
               </div>
             ))}
@@ -3803,7 +3812,7 @@ export default function App({ prerender = false }) { // eslint-disable-line no-u
   const handleSaveConfirm = async () => {
     if (!pendingSave) return;
     const name = scenarioName.trim() || 'My Scenario';
-    await supabase.saveScenario(name, pendingSave.inputs, pendingSave.results);
+    await supabase.saveScenario(name, pendingSave.results);
     setShowSaveName(false);
     setPendingSave(null);
     setScenarioName('');
