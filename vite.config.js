@@ -1,6 +1,7 @@
 import { defineConfig, build } from 'vite'
 import react from '@vitejs/plugin-react'
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { resolve, dirname } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -62,10 +63,38 @@ function prerenderPages() {
   }
 }
 
+// The Content Security Policy in vercel.json lists the scripts the site may
+// run. Scripts written straight into a page are listed by fingerprint (hash),
+// so editing one means updating its fingerprint there. This stops the build,
+// and says which value to add, if they ever get out of step.
+function checkInlineScriptHashes() {
+  return {
+    name: 'check-inline-script-hashes',
+    apply: 'build',
+    closeBundle: {
+      sequential: true,
+      order: 'post',
+      async handler() {
+        const headers = JSON.parse(await readFile(resolve('vercel.json'), 'utf8')).headers.flatMap((h) => h.headers)
+        const policy = headers.find((h) => /^content-security-policy/i.test(h.key))?.value || ''
+        const files = (await readdir(resolve('dist'), { recursive: true })).filter((f) => f.endsWith('.html'))
+        for (const file of files) {
+          const html = await readFile(resolve('dist', file), 'utf8')
+          for (const [, attrs, code] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+            if (/\bsrc=|ld\+json/.test(attrs)) continue
+            const hash = `'sha256-${createHash('sha256').update(code).digest('base64')}'`
+            if (!policy.includes(hash)) throw new Error(`An inline script in ${file} is not in the Content Security Policy. Add ${hash} to script-src in vercel.json (and remove the old value).`)
+          }
+        }
+      },
+    },
+  }
+}
+
 // Draft articles show everywhere except the live site.
 const SHOW_DRAFTS = process.env.VERCEL_ENV !== 'production'
 
 export default defineConfig({
-  plugins: [react(), prerenderPages()],
+  plugins: [react(), prerenderPages(), checkInlineScriptHashes()],
   define: { __SHOW_DRAFTS__: JSON.stringify(SHOW_DRAFTS) },
 })
