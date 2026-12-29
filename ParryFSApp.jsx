@@ -1025,7 +1025,7 @@ function AuthModal({ onClose, onSuccess }) {
 
 const PRIVACY_POLICY_CONTENT = ({ onNavigate }) => (
   <div style={{ fontSize: '13px', color: '#4a4a68', lineHeight: '1.7' }}>
-    <p><strong>Parry Financial Services</strong><br />Last updated: November 2026</p>
+    <p><strong>Parry Financial Services</strong><br />Last updated: December 2026</p>
 
     <h4 style={{ color: C.textPrimary, marginTop: '1.5rem' }}>1. Introduction</h4>
     <p>Parry Financial Services ("we", "us", "our") operates the mortgage calculator tools and First Home Playbook available at parryfs.com, and runs lead forms on Facebook and Instagram. We are committed to protecting your personal information in accordance with the New Zealand Privacy Act 2020.</p>
@@ -1046,8 +1046,7 @@ const PRIVACY_POLICY_CONTENT = ({ onNavigate }) => (
       <li>First and last name</li>
       <li>Email address</li>
       <li>Password (stored as an encrypted hash - we never see your actual password)</li>
-      <li>Calculator inputs you choose to save (purchase price, deposit, income, debts, expenses, age)</li>
-      <li>Saved scenario results</li>
+      <li>Scenarios you choose to save: the name you give the scenario, your maximum loan, purchase price and deposit percentage. We don't save the income, expenses, debts or age you enter into the calculator</li>
       <li>Key dates you choose to save in the Journey page (such as when your conditions are due and your settlement date), and whether you want email reminders. We store the dates only, not the address or price of the property</li>
       <li>Date and time of account creation and last sign in</li>
     </ul>
