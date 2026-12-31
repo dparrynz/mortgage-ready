@@ -2135,18 +2135,18 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
 
     const levers = [];
     if (inputs.otherMonthlyLoans > 0) {
-      levers.push({ debt: true, icon: '🚗', label: `Paying off your car or personal loans ($${fmtNZD(inputs.otherMonthlyLoans)} a month)`, ...gainFrom({ otherMonthlyLoans: 0 }) });
+      levers.push({ debt: true, icon: 'ti-car', label: `Paying off your car or personal loans ($${fmtNZD(inputs.otherMonthlyLoans)} a month)`, ...gainFrom({ otherMonthlyLoans: 0 }) });
     }
     if (inputs.creditCardLimit > 0) {
-      levers.push({ debt: true, icon: '💳', label: `Closing your $${fmtNZD(inputs.creditCardLimit)} of credit card limits`, ...gainFrom({ creditCardLimit: 0 }) });
+      levers.push({ debt: true, icon: 'ti-credit-card', label: `Closing your $${fmtNZD(inputs.creditCardLimit)} of credit card limits`, ...gainFrom({ creditCardLimit: 0 }) });
     }
     if (inputs.bnplLimit > 0) {
-      levers.push({ debt: true, icon: '📱', label: 'Closing your Buy Now Pay Later accounts', ...gainFrom({ bnplLimit: 0 }) });
+      levers.push({ debt: true, icon: 'ti-device-mobile', label: 'Closing your Buy Now Pay Later accounts', ...gainFrom({ bnplLimit: 0 }) });
     }
     if (!(Number(inputs.numBoarders) > 0)) {
-      levers.push({ icon: '🏠', label: 'Taking in a boarder paying $200 a week', ...gainFrom({ numBoarders: 1, boarderWeeklyIncome: 200 }), note: 'Lenders treat boarder income differently, so check with an adviser.' });
+      levers.push({ icon: 'ti-home', label: 'Taking in a boarder paying $200 a week', ...gainFrom({ numBoarders: 1, boarderWeeklyIncome: 200 }), note: 'Lenders treat boarder income differently, so check with an adviser.' });
     }
-    levers.push({ icon: '💰', label: 'Saving another $10,000 of deposit', ...gainFrom({ deposit: (inputs.deposit || 0) + 10000 }), deposit: true });
+    levers.push({ icon: 'ti-pig-money', label: 'Saving another $10,000 of deposit', ...gainFrom({ deposit: (inputs.deposit || 0) + 10000 }), deposit: true });
 
     // Only show changes that make a real difference
     const shown = levers.filter((l) => l.purchase >= 5000);
@@ -2186,29 +2186,29 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
   if (showCover) {
     return (
       <div>
-        <div style={{ ...card, padding: '2.5rem' }}>
-          <div style={{ background: C.inputBg, borderRadius: '12px', padding: '1rem', border: `1px solid ${C.borderLight}`, marginBottom: '1.5rem' }}>
-            <p style={{ fontSize: '12px', color: C.textSecondary, margin: 0, lineHeight: 1.6 }}>
-              This calculator is a guide only. Results are based on the information you provide and typical bank lending criteria. They do not constitute financial advice and may differ from actual bank decisions. For personalised advice, speak with a mortgage adviser.
-            </p>
-          </div>
-
-          <h3 style={{ fontSize: '16px', fontWeight: '500', color: C.textPrimary, margin: '0 0 1rem' }}>Tips for best results:</h3>
-          <ul style={{ margin: '0 0 2rem', paddingLeft: '1.25rem' }}>
+        <div style={{ ...card, padding: isMobile ? '1.5rem' : '2.5rem' }}>
+          <h2 style={{ fontFamily: C.headingFont, fontSize: isMobile ? '26px' : '32px', fontWeight: 700, color: C.navy, lineHeight: 1.15, margin: '0 0 0.6rem' }}>Four short steps</h2>
+          <p style={{ fontSize: '17px', color: C.textSecondary, lineHeight: 1.6, margin: '0 0 1.5rem' }}>Rough numbers are fine. The closer they are, the closer your result will be. It helps to know:</p>
+          <ul style={{ listStyle: 'none', margin: '0 0 1.75rem', padding: 0, display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))', gap: isMobile ? '1rem' : '1.25rem 2rem' }}>
             {[
-              'Have your payslips handy so you can enter accurate income figures',
-              "Include all credit card limits, not just your balance",
-              "Be honest with your expenses - banks will apply a minimum floor regardless",
-              "If you're unsure about expenses, use the expense calculator for a more accurate result",
-              'The more accurate your information, the more accurate your result will be',
-            ].map((tip, i) => (
-              <li key={i} style={{ fontSize: '14px', color: '#4a4a68', lineHeight: '1.8' }}>{tip}</li>
+              ['ti-wallet', 'Your deposit', 'KiwiSaver, savings and any help from family'],
+              ['ti-cash', 'Your income', 'Your pay before tax, from a recent payslip'],
+              ['ti-credit-card', 'Your debts', 'Credit card limits (not balances) and loan repayments'],
+              ['ti-shopping-cart', 'Your living costs', "There's a calculator to help if you're not sure"],
+            ].map(([icon, title, text]) => (
+              <li key={title} style={{ display: 'flex', gap: '0.85rem', alignItems: 'flex-start' }}>
+                <i className={`ti ${icon}`} aria-hidden="true" style={{ fontSize: '24px', color: C.sky, flexShrink: 0 }} />
+                <div>
+                  <p style={{ fontSize: '17px', fontWeight: 600, color: C.navy, margin: 0 }}>{title}</p>
+                  <p style={{ fontSize: '15px', color: C.textSecondary, lineHeight: 1.5, margin: '0.1rem 0 0' }}>{text}</p>
+                </div>
+              </li>
             ))}
           </ul>
-
-          <button onClick={() => setShowCover(false)} style={{ ...primaryBtn, width: '100%' }}>
-            Get started <i className="ti ti-arrow-right" style={{ marginLeft: '6px' }} />
-          </button>
+          <button onClick={() => setShowCover(false)} style={{ ...primaryBtn, boxShadow: 'none', width: '100%', fontSize: '18px', fontWeight: 600, padding: '1rem 1.5rem' }}>Get started</button>
+          <p style={{ fontSize: '14px', color: C.textSecondary, margin: '1.25rem 0 0', lineHeight: 1.6 }}>
+            This calculator is a guide only. Results are based on the information you provide and typical bank lending criteria. They do not constitute financial advice and may differ from actual bank decisions. For personalised advice, speak with a mortgage adviser.
+          </p>
         </div>
       </div>
     );
@@ -2220,7 +2220,7 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
         <ProgressBar />
       </div>
 
-      <div style={{ ...card, padding: '2.5rem' }}>
+      <div style={{ ...card, padding: isMobile ? '1.5rem 1.25rem' : '2.5rem' }}>
         {/* PAGE 1 */}
         {page === 1 && (
           <div>
@@ -2677,7 +2677,7 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
         {/* PAGE 5 - VALIDATION ERROR (missing income or purchase price) */}
         {page === 5 && validationError && (
           <div>
-            <h2 style={{ fontSize: '22px', fontWeight: '500', margin: '0 0 1rem', color: C.textPrimary }}>We need a bit more information</h2>
+            <h2 style={{ fontFamily: C.headingFont, fontSize: isMobile ? '26px' : '32px', fontWeight: 700, margin: '0 0 1rem', color: C.navy }}>We need a bit more information</h2>
             <div style={{ background: C.orangeBg, border: `1px solid ${C.orangeBorder}`, borderRadius: '12px', padding: '1.25rem 1.5rem' }}>
               <p style={{ fontSize: '14px', color: C.textPrimary, margin: 0 }}>{validationError}</p>
             </div>
@@ -2689,25 +2689,25 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
         {/* PAGE 5 - DISCOVER MODE RESULTS */}
         {page === 5 && mode === 'discover' && maxBorrowing && (
           <div>
-            <h2 style={{ fontSize: '22px', fontWeight: '500', margin: '0 0 2rem', color: C.textPrimary }}>Your borrowing power</h2>
+            <h2 style={{ fontFamily: C.headingFont, fontSize: isMobile ? '26px' : '32px', fontWeight: 700, margin: '0 0 1.5rem', color: C.navy }}>Your borrowing power</h2>
 
             {maxBorrowing.canBorrow ? (
               <>
                 {/* Main result cards */}
                 <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, 1fr)', gap: '1rem', marginBottom: '2rem' }}>
                   <div style={{ background: C.accentLight, borderRadius: '16px', padding: '1.5rem' }}>
-                    <p style={{ fontSize: '13px', color: C.textSecondary, margin: '0 0 0.5rem' }}>Maximum borrowing</p>
+                    <p style={{ fontSize: '15px', color: C.textSecondary, margin: '0 0 0.5rem' }}>Maximum borrowing</p>
                     <p style={{ fontSize: '32px', fontWeight: '500', color: C.textPrimary, margin: '0 0 0.25rem' }}>${fmtNZD(maxBorrowing.maxLoan)}</p>
-                    <p style={{ fontSize: '12px', color: C.textSecondary, margin: 0 }}>
+                    <p style={{ fontSize: '14px', color: C.textSecondary, margin: 0 }}>
                       {maxBorrowing.limitedByDeposit
                         ? `Limited by your deposit (minimum ${maxBorrowing.minDepPct}% deposit)`
-                        : `Stressed at 7% over ${maxBorrowing.loanTerm} years`}
+                        : `Tested at 7% over ${maxBorrowing.loanTerm} years`}
                     </p>
                   </div>
                   <div style={{ background: C.green + '18', borderRadius: '16px', padding: '1.5rem', border: `2px solid ${C.green}` }}>
-                    <p style={{ fontSize: '13px', color: C.textSecondary, margin: '0 0 0.5rem' }}>Maximum purchase price</p>
+                    <p style={{ fontSize: '15px', color: C.textSecondary, margin: '0 0 0.5rem' }}>Maximum purchase price</p>
                     <p style={{ fontSize: '32px', fontWeight: '500', color: C.green, margin: '0 0 0.25rem' }}>${fmtNZD(maxBorrowing.maxPurchase)}</p>
-                    <p style={{ fontSize: '12px', color: C.textSecondary, margin: 0 }}>Your loan + ${fmtNZD(deposit)} deposit</p>
+                    <p style={{ fontSize: '14px', color: C.textSecondary, margin: 0 }}>Your loan + ${fmtNZD(deposit)} deposit</p>
                   </div>
                 </div>
 
@@ -2715,32 +2715,28 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
                 <div style={{ background: C.inputBg, borderRadius: '12px', padding: '1.25rem', marginBottom: '1.5rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <p style={{ fontSize: '13px', color: C.textSecondary, margin: '0 0 0.25rem' }}>Your deposit</p>
+                      <p style={{ fontSize: '15px', color: C.textSecondary, margin: '0 0 0.25rem' }}>Your deposit</p>
                       <p style={{ fontSize: '20px', fontWeight: '500', color: C.textPrimary, margin: 0 }}>${fmtNZD(deposit)} ({maxBorrowing.depositPct.toFixed(1)}%)</p>
                     </div>
                     {maxBorrowing.isKO && (
                       <div style={{ background: C.green + '18', borderRadius: '8px', padding: '0.5rem 1rem' }}>
-                        <p style={{ fontSize: '12px', fontWeight: '500', color: C.green, margin: 0 }}>Kāinga Ora eligible ✓</p>
+                        <p style={{ fontSize: '14px', fontWeight: '500', color: C.green, margin: 0 }}>May qualify for a Kāinga Ora loan</p>
                       </div>
                     )}
                   </div>
                 </div>
 
                 {/* Estimated repayment */}
-                <div
+                <button
+                  type="button"
                   onClick={() => setShowRepayCalc(true)}
-                  style={{ background: C.inputBg, borderRadius: '12px', padding: '1.25rem', marginBottom: '1.5rem', cursor: 'pointer', transition: 'all 0.2s' }}
-                  onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
-                  onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
+                  style={{ display: 'block', width: '100%', textAlign: 'left', border: 'none', background: C.inputBg, borderRadius: '12px', padding: '1.25rem', marginBottom: '1.5rem', cursor: 'pointer' }}
                 >
-                  <p style={{ fontSize: '13px', color: C.textSecondary, margin: '0 0 0.25rem' }}>Estimated monthly repayment</p>
-                  <p style={{ fontSize: '20px', fontWeight: '500', color: C.textPrimary, margin: '0 0 0.25rem' }}>
-                    ${fmtNZD(calcPMT(maxBorrowing.maxLoan, 6.5, 30))}/mo
-                  </p>
-                  <p style={{ fontSize: '12px', color: C.textSecondary, margin: 0, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <i className="ti ti-click" style={{ fontSize: '14px' }} /> Based on 6.5% interest rate, 30 year term — click to explore different rates and terms
-                  </p>
-                </div>
+                  <span style={{ display: 'block', fontSize: '15px', color: C.textSecondary, marginBottom: '0.25rem' }}>Estimated monthly repayment</span>
+                  <span style={{ display: 'block', fontSize: '20px', fontWeight: '500', color: C.textPrimary, marginBottom: '0.25rem' }}>${fmtNZD(calcPMT(maxBorrowing.maxLoan, 6.5, 30))}/mo</span>
+                  <span style={{ display: 'block', fontSize: '14px', color: C.textSecondary, marginBottom: '0.5rem' }}>Based on a 6.5% interest rate over 30 years</span>
+                  <span style={{ fontSize: '15px', fontWeight: 600, color: C.sky, textDecoration: 'underline', textUnderlineOffset: '3px' }}>Try other rates and terms</span>
+                </button>
 
                 <TalkItThrough
                   onTalk={onTalk}
@@ -2755,11 +2751,11 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
                   <div style={{ marginBottom: '1.5rem' }}>
                     <h3 style={{ fontSize: '16px', fontWeight: '500', color: C.textPrimary, margin: '0 0 0.75rem' }}>What's shaping your number</h3>
                     <div style={{ background: C.inputBg, borderRadius: '12px', padding: '1rem 1.25rem', marginBottom: '1.25rem' }}>
-                      <p style={{ fontSize: '13px', color: C.textSecondary, margin: '0 0 0.25rem' }}>What's setting your limit</p>
+                      <p style={{ fontSize: '15px', color: C.textSecondary, margin: '0 0 0.25rem' }}>What's setting your limit</p>
                       <p style={{ fontSize: '15px', fontWeight: '500', color: C.textPrimary, margin: '0 0 0.35rem' }}>
                         {maxBorrowing.insights.limit === 'deposit' ? 'Your deposit' : maxBorrowing.insights.limit === 'income-cap' ? 'The limit on borrowing compared with your income' : 'Your income after expenses'}
                       </p>
-                      <p style={{ fontSize: '14px', color: C.textSecondary, margin: 0, lineHeight: '1.6' }}>
+                      <p style={{ fontSize: '16px', color: C.textSecondary, margin: 0, lineHeight: '1.6' }}>
                         {maxBorrowing.insights.limit === 'deposit'
                           ? `Banks need at least a ${maxBorrowing.minDepPct}% deposit, so your deposit caps the price you can buy at. Growing your deposit is what lifts this number.${maxBorrowing.insights.debtsHeldBack ? " Clearing debts won't raise it yet, but it will help once your deposit grows." : ''}`
                           : maxBorrowing.insights.limit === 'income-cap'
@@ -2769,20 +2765,20 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
                     </div>
                     {maxBorrowing.insights.levers.length > 0 && (
                       <>
-                        <p style={{ fontSize: '14px', color: C.textSecondary, margin: '0 0 0.75rem' }}>What could change it</p>
+                        <p style={{ fontSize: '16px', color: C.textSecondary, margin: '0 0 0.75rem' }}>What could change it</p>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                           {maxBorrowing.insights.levers.map((l) => (
-                            <div key={l.label} style={{ background: '#FFF8E7', borderRadius: '12px', padding: '1rem 1.25rem', border: '1px solid #FFE082', display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                              <span aria-hidden="true" style={{ fontSize: '18px' }}>{l.icon}</span>
+                            <div key={l.label} style={{ background: C.inputBg, borderRadius: '12px', padding: '1rem 1.25rem', display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                              <i className={`ti ${l.icon}`} aria-hidden="true" style={{ fontSize: '22px', color: C.sky, flexShrink: 0 }} />
                               <span style={{ flex: 1, minWidth: 0 }}>
-                                <span style={{ display: 'block', fontSize: '14px', color: C.textPrimary, lineHeight: '1.5' }}>{l.label}</span>
-                                {l.note && <span style={{ display: 'block', fontSize: '12px', color: C.textSecondary, lineHeight: '1.45' }}>{l.note}</span>}
+                                <span style={{ display: 'block', fontSize: '16px', color: C.textPrimary, lineHeight: '1.5' }}>{l.label}</span>
+                                {l.note && <span style={{ display: 'block', fontSize: '14px', color: C.textSecondary, lineHeight: '1.45' }}>{l.note}</span>}
                               </span>
                               <span style={{ fontSize: '15px', fontWeight: '600', color: C.green, whiteSpace: 'nowrap' }}>+${fmtNZD(l.purchase)}</span>
                             </div>
                           ))}
                         </div>
-                        <p style={{ fontSize: '12px', color: C.textSecondary, margin: '0.75rem 0 0', lineHeight: '1.5' }}>Each figure is the change to your maximum purchase price if you made just that one change, using the same calculation as above.</p>
+                        <p style={{ fontSize: '14px', color: C.textSecondary, margin: '0.75rem 0 0', lineHeight: '1.5' }}>Each figure is the change to your maximum purchase price if you made just that one change, using the same calculation as above.</p>
                       </>
                     )}
                   </div>
@@ -2793,11 +2789,8 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
                   <div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
                       {maxBorrowing.tips.filter((t) => t.type === 'deposit').map((tip, i) => (
-                        <div key={i} style={{ background: '#FFF8E7', borderRadius: '12px', padding: '1rem 1.25rem', border: '1px solid #FFE082' }}>
-                          <p style={{ fontSize: '14px', color: C.textPrimary, margin: 0, lineHeight: '1.6' }}>
-                            {tip.type === 'credit_card' && '💳 '}
-                            {tip.type === 'bnpl' && '📱 '}
-                            {tip.type === 'deposit' && '💰 '}
+                        <div key={i} style={{ background: C.inputBg, borderRadius: '12px', padding: '1rem 1.25rem' }}>
+                          <p style={{ fontSize: '16px', color: C.textPrimary, margin: 0, lineHeight: '1.6' }}>
                             {tip.message}
                           </p>
                         </div>
@@ -2808,10 +2801,10 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
               </>
             ) : (
               <>
-              <div style={{ background: '#FFEBEE', borderRadius: '16px', padding: '2rem', textAlign: 'center', marginBottom: '1.5rem' }}>
-                <p style={{ fontSize: '24px', margin: '0 0 1rem' }}>😔</p>
+              <div style={{ background: C.inputBg, borderRadius: '16px', padding: '2rem', textAlign: 'center', marginBottom: '1.5rem' }}>
+                <i className="ti ti-info-circle" aria-hidden="true" style={{ display: 'block', fontSize: '28px', color: C.sky, margin: '0 0 0.75rem' }} />
                 <h3 style={{ fontSize: '18px', fontWeight: '500', color: C.textPrimary, margin: '0 0 0.5rem' }}>Borrowing capacity is limited</h3>
-                <p style={{ fontSize: '14px', color: C.textSecondary, margin: 0, lineHeight: '1.6' }}>{maxBorrowing.noDeposit
+                <p style={{ fontSize: '16px', color: C.textSecondary, margin: 0, lineHeight: '1.6' }}>{maxBorrowing.noDeposit
                   ? "You'll need a deposit before a bank can lend. Go back to the first step and enter your KiwiSaver, savings or any family gift."
                   : "Based on your current income and expenses, we're unable to calculate a borrowing capacity. Consider reducing debts or speaking with a mortgage adviser to explore your options."}</p>
               </div>
@@ -2826,9 +2819,9 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
             )}
 
             {declaredExpenses === 0 && (
-              <div style={{ background: '#FFF8E7', borderRadius: '12px', padding: '1rem 1.25rem', border: '1px solid #FFE082', marginTop: '0.75rem' }}>
-                <p style={{ fontSize: '14px', color: C.textPrimary, margin: 0, lineHeight: '1.6' }}>
-                  💡 Your result is based on bank minimum living costs. For a more accurate picture, go back and use the expense calculator.
+              <div style={{ background: C.inputBg, borderRadius: '12px', padding: '1rem 1.25rem', marginTop: '0.75rem' }}>
+                <p style={{ fontSize: '16px', color: C.textPrimary, margin: 0, lineHeight: '1.6' }}>
+                  Your result is based on bank minimum living costs. For a more accurate picture, go back and use the expense calculator.
                 </p>
               </div>
             )}
@@ -2836,7 +2829,7 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
             {onSavePrompt && (
               <div style={{ background: C.accentLight, borderRadius: '16px', padding: '1.5rem', marginTop: '1.5rem', textAlign: 'center' }}>
                 <h4 style={{ fontSize: '16px', fontWeight: '500', margin: '0 0 0.5rem', color: C.textPrimary }}>Save your results</h4>
-                <p style={{ fontSize: '14px', color: C.textSecondary, margin: '0 0 1rem' }}>Create a free account to save this and come back anytime.</p>
+                <p style={{ fontSize: '16px', color: C.textSecondary, margin: '0 0 1rem' }}>Create a free account to save this and come back anytime.</p>
                 <button onClick={onSavePrompt} style={{ ...secondaryBtn, background: 'white' }}>Save my results</button>
               </div>
             )}
