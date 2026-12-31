@@ -27,6 +27,7 @@ const WHO = [
 const GOOD_TO_KNOW = [
   "It's a normal home loan, not a grant.",
   "You can access the lender's special interest rates.",
+  'A one-off 1.2% low equity premium applies to First Home Loans only. It can be added to your loan. On a $712,500 loan, that\'s $8,550.',
   'You apply through a participating lender, not Kāinga Ora.',
   'You still need to show you can afford the repayments.',
   'There are no house price caps.',
