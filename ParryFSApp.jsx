@@ -2106,10 +2106,6 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
     }
 
     const currentDepositPct = maxPurchase > 0 ? (deposit / maxPurchase) * 100 : 0;
-    if (currentDepositPct < 20) {
-      const amountTo20 = maxPurchase * 0.20 - deposit;
-      if (amountTo20 > 0) tips.push({ type: 'deposit', title: 'Getting to a 20% deposit', message: `If you bought at your maximum price of $${fmtNZD(Math.round(maxPurchase))}, a 20% deposit would be $${fmtNZD(Math.round(maxPurchase * 0.20))}. You have $${fmtNZD(deposit)}, so you'd need about $${fmtNZD(Math.max(1000, Math.round(amountTo20 / 1000) * 1000))} more. Reaching 20% can open up more lenders and potentially a better interest rate.` });
-    }
 
     return { maxLoan: Math.round(maxLoan), maxPurchase: Math.round(maxPurchase), canBorrow: maxLoan > 0, tips, depositPct: currentDepositPct, isKO, loanTerm, netMonthly, livingExp, limitedByDeposit, minDepPct: minDepPct * 100,
       limitedByIncomeCap: !limitedByDeposit && maxLoan >= maxLoanFromDTI - 1 };
@@ -2152,7 +2148,23 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
     const shown = levers.filter((l) => l.purchase >= 5000);
     const debtsHeldBack = limit === 'deposit' && levers.some((l) => l.debt);
 
-    return { limit, levers: shown, debtsHeldBack };
+    // What a 20% deposit would look like. At 20% the calculation uses a smaller
+    // buffer, so the loan can go up as well. That means 20% of today's maximum
+    // price isn't enough: find the loan at the smaller buffer first (by running
+    // the calculation with a very large deposit), then the deposit that is 20%.
+    // Left out when the deposit is what's holding the result back, as 20% is
+    // usually a long way off and "What's setting your limit" covers it.
+    let twenty = null;
+    if (limit !== 'deposit' && base.depositPct < 20) {
+      const loanAtTwenty = computeMaxBorrowing({ ...inputs, deposit: 100000000 }).maxLoan;
+      const target = Math.ceil(loanAtTwenty / 4 / 1000) * 1000;
+      const r = computeMaxBorrowing({ ...inputs, deposit: target });
+      if (r.canBorrow && r.depositPct >= 20 && target > inputs.deposit) {
+        twenty = { deposit: target, more: roundK(target - inputs.deposit), loan: roundK(r.maxLoan), purchase: roundK(r.maxPurchase), loanGoesUp: r.maxLoan - base.maxLoan >= 1000 };
+      }
+    }
+
+    return { limit, levers: shown, debtsHeldBack, twenty };
   }
 
   const ProgressBar = () => (
@@ -2781,19 +2793,16 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
                   </div>
                 )}
 
-                {/* Tips section (credit card and Buy Now Pay Later tips are covered above) */}
-                {maxBorrowing.tips.filter((t) => t.type === 'deposit').length > 0 && (
-                  <div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
-                      {maxBorrowing.tips.filter((t) => t.type === 'deposit').map((tip, i) => (
-                        <div key={i} style={{ background: C.inputBg, borderRadius: '12px', padding: '1rem 1.25rem' }}>
-                          {tip.title && <p style={{ fontSize: '16px', fontWeight: 600, color: C.textPrimary, margin: '0 0 0.25rem' }}>{tip.title}</p>}
-                          <p style={{ fontSize: '16px', color: C.textPrimary, margin: 0, lineHeight: '1.6' }}>
-                            {tip.message}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
+                {/* Getting to 20%: the calculation run again at a 20% deposit */}
+                {maxBorrowing.insights?.twenty && (
+                  <div style={{ background: C.inputBg, borderRadius: '12px', padding: '1rem 1.25rem' }}>
+                    <p style={{ fontSize: '16px', fontWeight: 600, color: C.textPrimary, margin: '0 0 0.35rem' }}>Getting to a 20% deposit</p>
+                    <p style={{ fontSize: '16px', color: C.textPrimary, margin: 0, lineHeight: '1.6' }}>
+                      You'd need a deposit of about ${fmtNZD(maxBorrowing.insights.twenty.deposit)}, which is ${fmtNZD(maxBorrowing.insights.twenty.more)} more than you have now.{' '}
+                      {maxBorrowing.insights.twenty.loanGoesUp
+                        ? `Banks are usually more flexible at 20%, so you could also borrow more: up to about $${fmtNZD(maxBorrowing.insights.twenty.loan)}, for a home up to about $${fmtNZD(maxBorrowing.insights.twenty.purchase)}.`
+                        : `That could mean a home up to about $${fmtNZD(maxBorrowing.insights.twenty.purchase)}, and it can open up more lenders and potentially a better interest rate.`}
+                    </p>
                   </div>
                 )}
               </>
