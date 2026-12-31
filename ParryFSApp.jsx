@@ -449,8 +449,9 @@ const calcPMT = (principal, annualRate, years, periodsPerYear = 12) => {
 };
 
 const fmtYrsMonths = (totalMonths) => {
-  const y = Math.floor(totalMonths / 12);
-  const m = Math.round(totalMonths % 12);
+  const total = Math.round(totalMonths); // round first, so it never reads "24 yrs 12 mos"
+  const y = Math.floor(total / 12);
+  const m = total % 12;
   if (!y && !m) return '0 months';
   if (!y) return `${m} month${m !== 1 ? 's' : ''}`;
   if (!m) return `${y} year${y !== 1 ? 's' : ''}`;
@@ -3192,7 +3193,7 @@ function LoanRepayment() {
 // Whole number / decimal input that lets the box be empty while typing, and
 // only passes a clamped number up once the value is valid. (The old version
 // put "1" back the moment the box was cleared, so typing 25 gave 125 years.)
-const BoundedNumberField = ({ label, value, onChange, min, max, step = 1, decimals = false, suffix, hint }) => {
+const BoundedNumberField = ({ label, value, onChange, min, max, step = 1, decimals = false, suffix, hint, ariaLabel }) => {
   const [text, setText] = useState(String(value));
   useEffect(() => { if (Number(text) !== value) setText(String(value)); }, [value]);
   const clamp = (n) => Math.min(max, Math.max(min, n));
@@ -3210,9 +3211,9 @@ const BoundedNumberField = ({ label, value, onChange, min, max, step = 1, decima
   };
   return (
     <div style={{ marginBottom: '1.5rem' }}>
-      <label style={labelStyle}>{label}</label>
+      {label && <label style={labelStyle}>{label}</label>}
       <div style={inputWrap}>
-        <input type="number" inputMode={decimals ? 'decimal' : 'numeric'} min={min} max={max} step={step}
+        <input type="number" aria-label={ariaLabel || label} inputMode={decimals ? 'decimal' : 'numeric'} min={min} max={max} step={step}
           value={text} onChange={handle} onBlur={blur} style={{ ...inputStyle, minWidth: 0 }} />
         {suffix && <span style={{ fontSize: '16px', color: C.textSecondary, fontWeight: '500', flexShrink: 0 }}>{suffix}</span>}
       </div>
@@ -3270,7 +3271,7 @@ const toChartPoints = (loanAmount, withExtra, base) => {
   const out = [];
   for (let y = 0; y <= base.yearly.length; y++) {
     const w = y === 0 ? loanAmount : withExtra.yearly[y - 1] ? withExtra.yearly[y - 1].balance : null;
-    out.push({ year: y, withExtra: w, original: y === 0 ? loanAmount : base.yearly[y - 1].balance });
+    out.push({ year: Math.min(y, base.periods / base.ppy), withExtra: w, original: y === 0 ? loanAmount : base.yearly[y - 1].balance });
   }
   return out;
 };
@@ -3281,6 +3282,7 @@ function QuickRepay() {
   const [loanAmount, setLoanAmount] = useState(500000);
   const [rate, setRate] = useState(5.75);
   const [years, setYears] = useState(30);
+  const [months, setMonths] = useState(0);
   const [freq, setFreq] = useState('Fortnightly');
   const [extraAmt, setExtraAmt] = useState(100);
   const [extraAfter, setExtraAfter] = useState(0);
@@ -3289,7 +3291,7 @@ function QuickRepay() {
   const [showSchedule, setShowSchedule] = useState(false);
 
   const inputs = useDebounced({
-    loanAmount: Math.min(loanAmount, QR_MAX_LOAN), rate: Math.min(rate, QR_MAX_RATE), years, freq,
+    loanAmount: Math.min(loanAmount, QR_MAX_LOAN), rate: Math.min(rate, QR_MAX_RATE), years: years + months / 12, freq,
     extraAmt, extraAfter, lumpSum, lumpAfter,
   });
 
@@ -3305,7 +3307,7 @@ function QuickRepay() {
     };
   }, [inputs]);
 
-  const reset = () => { setLoanAmount(500000); setRate(5.75); setYears(30); setFreq('Fortnightly'); setExtraAmt(100); setExtraAfter(0); setLumpSum(0); setLumpAfter(0); };
+  const reset = () => { setLoanAmount(500000); setRate(5.75); setYears(30); setMonths(0); setFreq('Fortnightly'); setExtraAmt(100); setExtraAfter(0); setLumpSum(0); setLumpAfter(0); };
   const freqWord = { Monthly: 'month', Fortnightly: 'fortnight', Weekly: 'week' }[freq];
   const hasExtras = extraAmt > 0 || lumpSum > 0;
   const saving = results && results.interestSaved > 0.5;
@@ -3319,7 +3321,13 @@ function QuickRepay() {
         <div style={grid}>
           <MoneyField label="Loan amount" value={loanAmount} onChange={v => setLoanAmount(Math.min(v, QR_MAX_LOAN))} placeholder="500,000" />
           <RateField label="Interest rate" value={rate} onChange={v => setRate(Math.min(v, QR_MAX_RATE))} placeholder="5.75" />
-          <BoundedNumberField label="Loan term" value={years} onChange={setYears} min={1} max={40} suffix="years" />
+          <div>
+            <label style={labelStyle}>Loan term</label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+              <BoundedNumberField ariaLabel="Loan term, years" value={years} onChange={v => { setYears(v); if (v === 40) setMonths(0); }} min={0} max={40} hint="Years" />
+              <BoundedNumberField ariaLabel="Loan term, months" value={months} onChange={setMonths} min={0} max={years === 40 ? 0 : 11} hint="Months" />
+            </div>
+          </div>
         </div>
         <div style={{ marginBottom: '1.5rem' }}>
           <label style={labelStyle}>Repayment frequency</label>
