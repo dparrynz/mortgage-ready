@@ -24,7 +24,7 @@ const PLAYBOOK_PAGES = {
   '/costs-of-buying': { crumb: 'Hidden costs', title: 'What buying really costs, beyond the deposit', sub: 'Budget for these early, so there are no surprises before settlement.' },
   '/kainga-ora': { crumb: 'Kāinga Ora explained', title: 'Kāinga Ora First Home Loan, explained', sub: 'Buy with as little as a 5% deposit, if you meet the criteria.' },
   '/glossary': { crumb: 'Jargon glossary', title: 'First home buyer terms, in plain English', sub: 'This list keeps growing over time.' },
-  '/book-a-call': { crumb: 'Get your plan', title: 'Get your plan' },
+  '/book-a-call': { crumb: 'Get your plan', title: 'Get your plan', sub: "A first conversation about your numbers and what's possible for you." },
 };
 
 export function heroFor(tab, path) {

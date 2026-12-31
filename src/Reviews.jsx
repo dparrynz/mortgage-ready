@@ -22,19 +22,21 @@ function Stars({ count }) {
   );
 }
 
-export default function Reviews({ title = 'What our clients say', compact = false }) {
+export default function Reviews({ title = 'What our clients say', compact = false, names }) {
   const isMobile = useWindowWidth() < 768;
+  // names: show only these reviews, in the order they appear above
+  const shown = names ? REVIEWS.filter((r) => names.includes(r.name)) : REVIEWS;
   return (
     <div>
       {title && <h2 style={{ margin: '0 0 22px', fontFamily: C.headingFont, fontSize: compact ? '20px' : isMobile ? '24px' : '32px', fontWeight: 700, color: C.navy }}>{title}</h2>}
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile || compact ? '1fr' : 'repeat(2, minmax(0, 1fr))', gap: compact ? '12px' : '16px' }}>
-        {REVIEWS.map((r) => (
+      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))', gap: compact ? '12px' : '16px' }}>
+        {shown.map((r) => (
           <figure key={r.name} style={{ margin: 0, background: compact ? C.inputBg : '#FFFFFF', border: compact ? 'none' : `1px solid ${C.borderLight}`, borderRadius: '18px', padding: compact ? '1.1rem 1.25rem' : '1.5rem', display: 'flex', flexDirection: 'column' }}>
             <Stars count={r.stars} />
-            <blockquote style={{ margin: '0 0 14px', fontSize: compact ? '14px' : '16px', lineHeight: 1.65, color: '#33415C', flex: 1 }}>"{r.text}"</blockquote>
+            <blockquote style={{ margin: '0 0 14px', fontSize: '16px', lineHeight: 1.6, color: '#33415C', flex: 1 }}>"{r.text}"</blockquote>
             <figcaption style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', fontSize: '14px' }}>
               <span style={{ fontWeight: 600, color: C.navy }}>{r.name}</span>
-              <span style={{ fontSize: '12px', color: C.textSecondary }}>Google review</span>
+              <span style={{ fontSize: '14px', color: C.textSecondary }}>Google review</span>
             </figcaption>
           </figure>
         ))}
