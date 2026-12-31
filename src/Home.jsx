@@ -21,8 +21,8 @@ const PLAN_PATH = `${PLAYBOOK}/book-a-call`;
 // a Kāinga Ora First Home Loan.
 const DEPOSITS = [
   { pct: 5, note: ['with a First Home Loan,', 'if you meet the criteria'] },
-  { pct: 10, note: ['possible with some banks'] },
-  { pct: 20, note: ['what banks usually ask for'] },
+  { pct: 10, note: [] },
+  { pct: 20, note: [] },
 ];
 
 // Timeframes come from the journey page (first-home-playbook/content.js).
@@ -105,17 +105,17 @@ function DepositPicker({ go, isMobile, stacked, h2 }) {
           style={{ display: 'block', width: '100%', maxWidth: '420px', height: '44px', margin: 0, accentColor: C.sky, cursor: 'pointer' }}
         />
         <p style={{ margin: '14px 0 0', fontSize: '17px' }}>
-          <Link to={`${PLAYBOOK}/deposit-sources`} go={go} style={{ color: LINK, fontWeight: 600, textUnderlineOffset: '4px' }}>See where a deposit can come from</Link>
+          <Link to={`${PLAYBOOK}/deposit-sources`} go={go} style={{ color: LINK, fontWeight: 600, textUnderlineOffset: '4px' }}>See deposit sources</Link>
         </p>
       </div>
 
       <div style={{ flex: '1.22 1 0', minWidth: 0, display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'flex-start' : 'center', justifyContent: 'space-between', gap: '28px' }}>
         <div>
-          <div role="group" aria-label="Deposit size" style={{ display: 'flex', gap: '8px', marginBottom: '26px' }}>
+          <div role="group" aria-label="Deposit size" style={{ display: 'flex', gap: '8px', marginBottom: '34px' }}>
             {DEPOSITS.map((d) => {
               const on = d.pct === pct;
               return (
-                <button key={d.pct} type="button" onClick={() => setPct(d.pct)} aria-pressed={on} style={{ minWidth: '84px', height: '50px', borderRadius: '8px', border: `2px solid ${C.sky}`, background: on ? C.sky : '#FFFFFF', color: on ? '#FFFFFF' : LINK, fontSize: '19px', fontWeight: 600, cursor: 'pointer' }}>
+                <button key={d.pct} type="button" onClick={() => setPct(d.pct)} aria-pressed={on} style={{ minWidth: '84px', height: '54px', borderRadius: '8px', border: `2px solid ${C.sky}`, background: on ? C.sky : '#FFFFFF', color: on ? '#FFFFFF' : LINK, fontSize: '19px', fontWeight: 600, cursor: 'pointer' }}>
                   {d.pct}%
                 </button>
               );
@@ -123,9 +123,13 @@ function DepositPicker({ go, isMobile, stacked, h2 }) {
           </div>
           <div aria-live="polite">
             <p style={{ margin: 0, fontFamily: HEADING, fontWeight: 700, fontSize: isMobile ? '64px' : '70px', lineHeight: 1, letterSpacing: '-0.02em', color: C.sky, whiteSpace: 'nowrap' }}>{money(price * pct / 100)}</p>
-            <p style={{ margin: '14px 0 0', fontSize: '18px', lineHeight: 1.4, minHeight: '76px' }}>
+            {/* Beside the house, the 5% note hangs below the block without adding
+                to its height, so the house stays lined up whichever size is picked. */}
+            <p style={{ position: 'relative', margin: '20px 0 0', fontSize: '18px', lineHeight: 1.4, minHeight: isMobile ? '76px' : 'auto' }}>
               <strong>{pct}% deposit</strong>
-              {current.note.map((line) => <span key={line} style={{ display: 'block' }}>{line}</span>)}
+              <span style={{ display: 'block', ...(isMobile ? {} : { position: 'absolute', top: '100%', left: 0, whiteSpace: 'nowrap' }) }}>
+                {current.note.map((line) => <span key={line} style={{ display: 'block' }}>{line}</span>)}
+              </span>
             </p>
           </div>
         </div>
@@ -197,7 +201,7 @@ export default function Home({ go }) {
           </p>
           <Timeline isMobile={isMobile} />
           <p style={{ margin: '34px 0 0', fontSize: '17px' }}>
-            <Link to={`${PLAYBOOK}/journey`} go={go} style={{ color: '#0B4F98', fontWeight: 600, textUnderlineOffset: '4px' }}>See every step, and who does what</Link>
+            <Link to={`${PLAYBOOK}/journey`} go={go} style={{ color: '#0B4F98', fontWeight: 600, textUnderlineOffset: '4px' }}>See the journey</Link>
           </p>
         </div>
       </section>
