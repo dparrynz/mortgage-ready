@@ -1567,7 +1567,29 @@ const TopNav = ({ path, go, user, authLoading, onSignIn, onSignOut, onSavedScena
 };
 
 // ─── 1. BORROW CHECKER ───────────────────────────────────────────────────────
-function BorrowChecker({ onSavePrompt, onSave }) {
+// Shown with the Borrow Checker results. It's the one red button on that screen,
+// so saving uses the quieter white button. A real link, so it also works with a
+// middle click.
+const BOOK_A_CALL_PATH = '/first-home-playbook/book-a-call';
+function TalkItThrough({ onTalk, title, text, label, isMobile }) {
+  return (
+    <div style={{ background: C.navy, borderRadius: '16px', padding: isMobile ? '1.25rem' : '1.5rem', marginBottom: '1.5rem', display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'center', gap: isMobile ? '1rem' : '1.5rem', textAlign: 'left' }}>
+      <div style={{ flex: 1 }}>
+        <h3 style={{ fontSize: '18px', fontWeight: '600', margin: '0 0 0.35rem', color: 'white' }}>{title}</h3>
+        <p style={{ fontSize: '14px', color: '#C2CDE2', margin: 0, lineHeight: 1.6 }}>{text}</p>
+      </div>
+      <a
+        href={BOOK_A_CALL_PATH}
+        onClick={(e) => { if (!onTalk || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onTalk(); }}
+        style={{ ...primaryBtn, boxShadow: 'none', fontSize: '16px', fontWeight: '600', padding: '0.95rem 1.5rem', textDecoration: 'none', textAlign: 'center', whiteSpace: 'nowrap' }}
+      >
+        {label}
+      </a>
+    </div>
+  );
+}
+
+function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
   const windowWidth = useWindowWidth();
   const isMobile = windowWidth < 768;
   const [page, setPage] = useState(1);
@@ -1585,11 +1607,11 @@ function BorrowChecker({ onSavePrompt, onSave }) {
   const [depositOther, setDepositOther] = useState(0);
   const [maxBorrowing, setMaxBorrowing] = useState(null);
   const [applicationType, setApplicationType] = useState('single');
-  const [isFirstHomeBuyer, setIsFirstHomeBuyer] = useState(false);
+  const [isFirstHomeBuyer, setIsFirstHomeBuyer] = useState(true); // The site is for first home buyers, so start ticked (this also shows the KiwiSaver box)
   const [dependents, setDependents] = useState(0);
   const [applicantAge, setApplicantAge] = useState('');
   const [partnerAge, setPartnerAge] = useState('');
-  const [baseSalary, setBaseSalary] = useState(85000);
+  const [baseSalary, setBaseSalary] = useState(0); // Starts blank so nobody gets a result based on a salary they didn't enter
   const [variableIncome, setVariableIncome] = useState(0);
   const [kiwiSaverRate, setKiwiSaverRate] = useState(3.5);
   const [hasStudentLoan, setHasStudentLoan] = useState(false);
@@ -2208,7 +2230,11 @@ function BorrowChecker({ onSavePrompt, onSave }) {
                 {/* First home buyer checkbox */}
                 <div style={{ background: C.inputBg, padding: '1.25rem', borderRadius: '12px', marginBottom: '1.5rem' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
-                    <input type="checkbox" checked={isFirstHomeBuyer} onChange={e => setIsFirstHomeBuyer(e.target.checked)} style={{ width: '20px', height: '20px', cursor: 'pointer' }} />
+                    <input type="checkbox" checked={isFirstHomeBuyer} onChange={e => {
+                      setIsFirstHomeBuyer(e.target.checked);
+                      // Unticking hides the KiwiSaver box, so take it out of the total too
+                      if (!e.target.checked) { setDepositKiwiSaver(0); setDeposit(depositSavings + depositGift + depositOther); }
+                    }} style={{ width: '20px', height: '20px', cursor: 'pointer' }} />
                     <div>
                       <span style={{ fontWeight: '500', color: C.textPrimary, display: 'block', marginBottom: '0.25rem' }}>I'm buying my first home</span>
                       <span style={{ fontSize: '13px', color: C.textSecondary }}>First home buyers may qualify for Kāinga Ora and lower deposit requirements</span>
@@ -2302,7 +2328,7 @@ function BorrowChecker({ onSavePrompt, onSave }) {
 
             {salaryMode === 'gross' ? (
               <>
-                <MoneyField label={applicationType === 'joint' ? 'Your base salary or wages (before tax)' : 'Base salary or wages (before tax)'} value={baseSalary} onChange={setBaseSalary} placeholder="85,000" />
+                <MoneyField label={applicationType === 'joint' ? 'Your base salary or wages (before tax)' : 'Base salary or wages (before tax)'} value={baseSalary} onChange={setBaseSalary} placeholder="e.g. 85,000" />
                 <MoneyField label={applicationType === 'joint' ? 'Your additional income from bonuses, overtime or commission (optional)' : 'Additional income from bonuses, overtime or commission (optional)'} value={variableIncome} onChange={setVariableIncome} placeholder="0" />
                 <div style={{ marginBottom: '2rem' }}>
                   <label style={labelStyle}>{applicationType === 'joint' ? 'Your KiwiSaver contribution rate' : 'KiwiSaver contribution rate'}</label>
@@ -2654,6 +2680,8 @@ function BorrowChecker({ onSavePrompt, onSave }) {
             <div style={{ background: C.orangeBg, border: `1px solid ${C.orangeBorder}`, borderRadius: '12px', padding: '1.25rem 1.5rem' }}>
               <p style={{ fontSize: '14px', color: C.textPrimary, margin: 0 }}>{validationError}</p>
             </div>
+            {/* No income is the only thing that can be missing here: income is step 3 */}
+            {mode === 'discover' && <button onClick={() => setPage(3)} style={{ ...primaryBtn, marginTop: '1.25rem' }}>Add my income</button>}
           </div>
         )}
 
@@ -2713,6 +2741,14 @@ function BorrowChecker({ onSavePrompt, onSave }) {
                   </p>
                 </div>
 
+                <TalkItThrough
+                  onTalk={onTalk}
+                  isMobile={isMobile}
+                  title="Want to know what this means for you?"
+                  text="This is an estimate, and each bank works it out differently. We'll go through your numbers with you. Free, no pressure, no credit check."
+                  label="Talk through my results"
+                />
+
                 {/* What's shaping your number: the same calculation re-run with one thing changed */}
                 {maxBorrowing.insights && (
                   <div style={{ marginBottom: '1.5rem' }}>
@@ -2770,6 +2806,7 @@ function BorrowChecker({ onSavePrompt, onSave }) {
                 )}
               </>
             ) : (
+              <>
               <div style={{ background: '#FFEBEE', borderRadius: '16px', padding: '2rem', textAlign: 'center', marginBottom: '1.5rem' }}>
                 <p style={{ fontSize: '24px', margin: '0 0 1rem' }}>😔</p>
                 <h3 style={{ fontSize: '18px', fontWeight: '500', color: C.textPrimary, margin: '0 0 0.5rem' }}>Borrowing capacity is limited</h3>
@@ -2777,6 +2814,14 @@ function BorrowChecker({ onSavePrompt, onSave }) {
                   ? "You'll need a deposit before a bank can lend. Go back to the first step and enter your KiwiSaver, savings or any family gift."
                   : "Based on your current income and expenses, we're unable to calculate a borrowing capacity. Consider reducing debts or speaking with a mortgage adviser to explore your options."}</p>
               </div>
+              <TalkItThrough
+                onTalk={onTalk}
+                isMobile={isMobile}
+                title="This isn't a bank's decision"
+                text="It's an estimate from the numbers you entered. We can go through them with you and work out what your next step could be. Free, no pressure, no credit check."
+                label="Talk through my results"
+              />
+              </>
             )}
 
             {declaredExpenses === 0 && (
@@ -2791,12 +2836,12 @@ function BorrowChecker({ onSavePrompt, onSave }) {
               <div style={{ background: C.accentLight, borderRadius: '16px', padding: '1.5rem', marginTop: '1.5rem', textAlign: 'center' }}>
                 <h4 style={{ fontSize: '16px', fontWeight: '500', margin: '0 0 0.5rem', color: C.textPrimary }}>Save your results</h4>
                 <p style={{ fontSize: '14px', color: C.textSecondary, margin: '0 0 1rem' }}>Create a free account to save this and come back anytime.</p>
-                <button onClick={onSavePrompt} style={{ ...primaryBtn }}>Save my results</button>
+                <button onClick={onSavePrompt} style={{ ...secondaryBtn, background: 'white' }}>Save my results</button>
               </div>
             )}
             {onSave && (
               <div style={{ marginTop: '1rem', textAlign: 'center' }}>
-                <button onClick={() => onSave({}, maxBorrowing)} style={{ ...primaryBtn }}>
+                <button onClick={() => onSave({}, maxBorrowing)} style={{ ...secondaryBtn, border: `1px solid ${C.borderLight}` }}>
                   <i className="ti ti-bookmark" style={{ marginRight: '6px' }} />
                   Save this scenario
                 </button>
@@ -3825,6 +3870,7 @@ export default function App({ prerender = false }) { // eslint-disable-line no-u
         <BorrowChecker
           onSavePrompt={!user ? () => { setShowAuthModal(true); } : null}
           onSave={user ? (inputs, results) => handleSavePrompt(inputs, results) : null}
+          onTalk={() => go(BOOK_A_CALL_PATH)}
         />
       );
       case 'repayment': return <LoanRepayment />;
