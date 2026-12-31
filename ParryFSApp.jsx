@@ -1654,7 +1654,7 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
     powerGas: { amount: '', freq: 'monthly' },
     phoneInternet: { amount: '', freq: 'monthly' },
     transportFuel: { amount: '', freq: 'monthly' },
-    groceries: { amount: '', freq: 'weekly' },
+    groceries: { amount: '', freq: 'monthly' },
     education: { amount: '', freq: 'monthly' },
     childcare: { amount: '', freq: 'monthly' },
     childSupport: { amount: '', freq: 'monthly' },
@@ -2108,7 +2108,7 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
     const currentDepositPct = maxPurchase > 0 ? (deposit / maxPurchase) * 100 : 0;
     if (currentDepositPct < 20) {
       const amountTo20 = maxPurchase * 0.20 - deposit;
-      if (amountTo20 > 0) tips.push({ type: 'deposit', message: `Saving an additional $${fmtNZD(Math.round(amountTo20 / 1000) * 1000)} would get you to a 20% deposit, opening up more lenders and potentially a better interest rate.` });
+      if (amountTo20 > 0) tips.push({ type: 'deposit', title: 'Getting to a 20% deposit', message: `If you bought at your maximum price of $${fmtNZD(Math.round(maxPurchase))}, a 20% deposit would be $${fmtNZD(Math.round(maxPurchase * 0.20))}. You have $${fmtNZD(deposit)}, so you'd need about $${fmtNZD(Math.max(1000, Math.round(amountTo20 / 1000) * 1000))} more. Reaching 20% can open up more lenders and potentially a better interest rate.` });
     }
 
     return { maxLoan: Math.round(maxLoan), maxPurchase: Math.round(maxPurchase), canBorrow: maxLoan > 0, tips, depositPct: currentDepositPct, isKO, loanTerm, netMonthly, livingExp, limitedByDeposit, minDepPct: minDepPct * 100,
@@ -2597,7 +2597,7 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
                 onClick={() => setShowExpenseCalc(false)}
               >
                 <div
-                  style={{ background: 'white', borderRadius: '24px', padding: '2rem', maxWidth: '560px', width: '100%', maxHeight: '85dvh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}
+                  style={{ background: 'white', borderRadius: '24px', padding: isMobile ? '1.25rem' : '2rem', maxWidth: '600px', width: '100%', maxHeight: '85dvh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}
                   onClick={e => e.stopPropagation()}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
@@ -2609,49 +2609,46 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
                   <p style={{ fontSize: '14px', color: C.textSecondary, margin: '0 0 1.5rem' }}>Enter what you know and toggle the frequency. We'll convert everything to a monthly total.</p>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem', marginBottom: '1.5rem' }}>
-                    {Object.keys(expenseItems).map(key => (
-                      <div key={key} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', background: C.inputBg, borderRadius: '12px', padding: '0.75rem 1rem' }}>
-                        <span style={{ flex: isMobile ? '1 1 100%' : 1, fontSize: '14px', color: C.textPrimary, fontWeight: '500' }}>{expenseLabels[key]}</span>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'white', borderRadius: '8px', padding: '4px' }}>
-                          {['weekly', 'fortnightly', 'monthly'].map(freq => (
-                            <button
-                              key={freq}
-                              onClick={() => updateExpenseItem(key, 'freq', freq)}
-                              style={{
-                                background: expenseItems[key].freq === freq ? C.accent : 'transparent',
-                                color: expenseItems[key].freq === freq ? 'white' : C.textSecondary,
-                                border: 'none',
-                                padding: '4px 8px',
-                                borderRadius: '6px',
-                                fontSize: '11px',
-                                fontWeight: '500',
-                                cursor: 'pointer',
-                                textTransform: 'capitalize',
-                                transition: 'all 0.15s'
-                              }}
-                            >
-                              {freq === 'fortnightly' ? 'F/N' : freq.charAt(0).toUpperCase() + freq.slice(1)}
-                            </button>
-                          ))}
+                    {Object.keys(expenseItems).map(key => {
+                      const { amount, freq: current } = expenseItems[key];
+                      const monthly = toMonthly(amount, current);
+                      return (
+                        // Fixed columns, so the buttons and boxes line up on every row
+                        <div key={key} style={{ display: 'grid', gridTemplateColumns: isMobile ? 'auto minmax(0, 1fr)' : 'minmax(0, 1fr) auto 120px', alignItems: 'center', gap: '0.6rem 0.75rem', background: C.inputBg, borderRadius: '12px', padding: '0.75rem 1rem' }}>
+                          <label htmlFor={`expense-${key}`} style={{ gridColumn: isMobile ? '1 / -1' : 'auto', fontSize: '15px', lineHeight: 1.35, color: C.textPrimary, fontWeight: '500' }}>{expenseLabels[key]}</label>
+                          <div role="group" aria-label={`How often: ${expenseLabels[key]}`} style={{ display: 'flex', alignItems: 'center', gap: '2px', background: 'white', borderRadius: '8px', padding: '4px' }}>
+                            {[['weekly', 'Weekly'], ['fortnightly', 'F/N'], ['monthly', 'Monthly']].map(([freq, text]) => (
+                              <button
+                                key={freq}
+                                type="button"
+                                onClick={() => updateExpenseItem(key, 'freq', freq)}
+                                aria-pressed={current === freq}
+                                aria-label={freq === 'fortnightly' ? 'Fortnightly' : undefined}
+                                style={{ background: current === freq ? C.sky : 'transparent', color: current === freq ? 'white' : C.textSecondary, border: 'none', padding: '7px 9px', borderRadius: '6px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}
+                              >
+                                {text}
+                              </button>
+                            ))}
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'white', borderRadius: '8px', padding: '8px 10px', minWidth: 0 }}>
+                            <span style={{ fontSize: '16px', color: C.textSecondary }}>$</span>
+                            <input
+                              id={`expense-${key}`}
+                              type="number"
+                              inputMode="decimal"
+                              min="0"
+                              value={amount}
+                              onChange={e => updateExpenseItem(key, 'amount', e.target.value)}
+                              placeholder="0"
+                              style={{ width: '100%', border: 'none', background: 'transparent', fontSize: '16px', color: C.textPrimary, outline: 'none', fontWeight: '500', minWidth: 0 }}
+                            />
+                          </div>
+                          {current !== 'monthly' && monthly > 0 && (
+                            <span style={{ gridColumn: '1 / -1', fontSize: '14px', color: C.textSecondary, textAlign: 'right' }}>= ${fmtNZD(Math.round(monthly))} a month</span>
+                          )}
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'white', borderRadius: '8px', padding: '6px 10px', width: isMobile ? 'auto' : '100px', flex: isMobile ? '1 1 auto' : 'none', minWidth: '90px' }}>
-                          <span style={{ fontSize: '14px', color: C.textSecondary }}>$</span>
-                          <input
-                            type="number"
-                            min="0"
-                            value={expenseItems[key].amount}
-                            onChange={e => updateExpenseItem(key, 'amount', e.target.value)}
-                            placeholder="0"
-                            style={{ width: '100%', border: 'none', background: 'transparent', fontSize: '14px', color: C.textPrimary, outline: 'none', fontWeight: '500', minWidth: 0 }}
-                          />
-                        </div>
-                        <span style={{ fontSize: '12px', color: C.textSecondary, width: isMobile ? 'auto' : '70px', flex: isMobile ? '1 1 100%' : 'none', textAlign: isMobile ? 'right' : 'right' }}>
-                          {toMonthly(expenseItems[key].amount, expenseItems[key].freq) > 0
-                            ? `$${fmtNZD(toMonthly(expenseItems[key].amount, expenseItems[key].freq))}/mo`
-                            : ''}
-                        </span>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
 
                   {/* Total */}
@@ -2790,6 +2787,7 @@ function BorrowChecker({ onSavePrompt, onSave, onTalk }) {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
                       {maxBorrowing.tips.filter((t) => t.type === 'deposit').map((tip, i) => (
                         <div key={i} style={{ background: C.inputBg, borderRadius: '12px', padding: '1rem 1.25rem' }}>
+                          {tip.title && <p style={{ fontSize: '16px', fontWeight: 600, color: C.textPrimary, margin: '0 0 0.25rem' }}>{tip.title}</p>}
                           <p style={{ fontSize: '16px', color: C.textPrimary, margin: 0, lineHeight: '1.6' }}>
                             {tip.message}
                           </p>

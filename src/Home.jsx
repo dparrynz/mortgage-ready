@@ -92,6 +92,21 @@ function DepositPicker({ go, isMobile, stacked, wide, h2 }) {
   const [price, setPrice] = useState(750000);
   const [pct, setPct] = useState(20);
   const current = DEPOSITS.find((d) => d.pct === pct);
+  // Only 5% has a note. Beside the house it hangs below the number without
+  // adding to the height, so the house stays lined up.
+  const note = { margin: 0, paddingTop: '18px', fontSize: isMobile ? '17px' : '18px', lineHeight: 1.4 };
+  const picker = (
+    <div role="group" aria-label="Deposit size" style={{ display: 'flex', gap: '8px', marginBottom: isMobile ? '28px' : '42px' }}>
+      {DEPOSITS.map((d) => {
+        const on = d.pct === pct;
+        return (
+          <button key={d.pct} type="button" onClick={() => setPct(d.pct)} aria-pressed={on} style={{ flex: isMobile ? 1 : 'none', minWidth: '84px', height: '54px', borderRadius: '8px', border: `2px solid ${C.sky}`, background: on ? C.sky : '#FFFFFF', color: on ? '#FFFFFF' : LINK, fontSize: '19px', fontWeight: 600, cursor: 'pointer' }}>
+            {d.pct}%
+          </button>
+        );
+      })}
+    </div>
+  );
   return (
     <div style={{ display: 'flex', flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'stretch' : 'center', gap: stacked ? '44px' : '56px' }}>
       <div style={{ flex: '1 1 0', minWidth: 0 }}>
@@ -111,26 +126,21 @@ function DepositPicker({ go, isMobile, stacked, wide, h2 }) {
         </p>
       </div>
 
-      <div style={{ flex: '1.22 1 0', minWidth: 0, display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'flex-start' : 'center', justifyContent: 'space-between', gap: '28px' }}>
-        <div>
-          <div role="group" aria-label="Deposit size" style={{ display: 'flex', gap: '8px', marginBottom: '42px' }}>
-            {DEPOSITS.map((d) => {
-              const on = d.pct === pct;
-              return (
-                <button key={d.pct} type="button" onClick={() => setPct(d.pct)} aria-pressed={on} style={{ minWidth: '84px', height: '54px', borderRadius: '8px', border: `2px solid ${C.sky}`, background: on ? C.sky : '#FFFFFF', color: on ? '#FFFFFF' : LINK, fontSize: '19px', fontWeight: 600, cursor: 'pointer' }}>
-                  {d.pct}%
-                </button>
-              );
-            })}
+      <div style={{ flex: '1.22 1 0', minWidth: 0 }}>
+        {isMobile && picker}
+        {/* On a phone the house sits beside the number, so both change in view.
+            On bigger screens it lines up with the buttons and the number. */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: isMobile ? '16px' : '28px' }}>
+          <div>
+            {!isMobile && picker}
+            <div aria-live="polite" style={{ position: 'relative' }}>
+              <p style={{ margin: 0, fontFamily: HEADING, fontWeight: 700, fontSize: isMobile ? 'clamp(42px, 12.6vw, 60px)' : `${big}px`, lineHeight: 1, letterSpacing: '-0.02em', color: C.sky, whiteSpace: 'nowrap' }}>{money(price * pct / 100)}</p>
+              {!isMobile && <p style={{ ...note, position: 'absolute', top: '100%', left: 0, width: '212px' }}>{current.note}</p>}
+            </div>
           </div>
-          <div aria-live="polite" style={{ position: 'relative' }}>
-            <p style={{ margin: 0, fontFamily: HEADING, fontWeight: 700, fontSize: isMobile ? '64px' : `${big}px`, lineHeight: 1, letterSpacing: '-0.02em', color: C.sky, whiteSpace: 'nowrap' }}>{money(price * pct / 100)}</p>
-            {/* Only 5% has a note. Beside the house it hangs below the number
-                without adding to the height, so the house stays lined up. */}
-            <p style={{ margin: 0, paddingTop: '18px', width: '212px', fontSize: '18px', lineHeight: 1.4, ...(isMobile ? { minHeight: '69px' } : { position: 'absolute', top: '100%', left: 0 }) }}>{current.note}</p>
-          </div>
+          <BrickHouse pct={pct} size={isMobile ? 'clamp(84px, 26vw, 150px)' : `${Math.round((big + 90) / 0.85)}px`} />
         </div>
-        <BrickHouse pct={pct} size={isMobile ? '270px' : `${Math.round((big + 90) / 0.85)}px`} />
+        {isMobile && current.note && <p style={{ ...note, maxWidth: '220px' }}>{current.note}</p>}
       </div>
     </div>
   );
