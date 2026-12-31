@@ -3061,7 +3061,7 @@ function LoanRepayment() {
     <div>
       <div style={{ ...card, padding: '1.25rem 1.5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 12px' }}>
             <label style={{ fontSize: '14px', fontWeight: '500', color: C.textPrimary, whiteSpace: 'nowrap' }}>Repayment frequency</label>
             <select value={freq} onChange={e => setFreq(e.target.value)} style={{ background: 'rgba(255,255,255,0.8)', border: 'none', padding: '0.625rem 1rem', borderRadius: '10px', fontSize: '15px', fontWeight: '500', color: C.textPrimary, cursor: 'pointer', outline: 'none' }}>
               <option value="monthly">Monthly</option>
@@ -3719,6 +3719,9 @@ function CostToWait() {
   const days = getDays();
   const fmt = (v) => `$${Math.abs(v).toLocaleString('en-NZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+  // Whole dollars for amounts over $1,000 in the phone table, so all four columns fit
+  const fmtCell = (v) => isMobile && Math.abs(v) >= 1000 ? `$${Math.round(Math.abs(v)).toLocaleString('en-NZ')}` : fmt(v);
+
   return (
     <div>
       <div style={card}>
@@ -3767,9 +3770,9 @@ function CostToWait() {
                     ].map((row, i) => (
                       <tr key={i} style={{ borderBottom: `1px solid ${C.borderLight}` }}>
                         <td style={{ padding: cell }}>{row.label}</td>
-                        <td style={{ padding: cell, textAlign: 'right' }}>{fmt(row.data.cur)}</td>
-                        <td style={{ padding: cell, textAlign: 'right' }}>{fmt(row.data.new)}</td>
-                        <td style={{ padding: cell, textAlign: 'right', color: row.data.diff > 0 ? C.red : C.green, fontWeight: '500' }}>{row.data.diff > 0 ? '+' : '-'}{fmt(row.data.diff)}</td>
+                        <td style={{ padding: cell, textAlign: 'right' }}>{fmtCell(row.data.cur)}</td>
+                        <td style={{ padding: cell, textAlign: 'right' }}>{fmtCell(row.data.new)}</td>
+                        <td style={{ padding: cell, textAlign: 'right', color: row.data.diff > 0 ? C.red : C.green, fontWeight: '500' }}>{row.data.diff > 0 ? '+' : '-'}{fmtCell(row.data.diff)}</td>
                         {!isMobile && days > 0 && <td style={{ padding: cell, textAlign: 'right', fontWeight: '500', color: row.costToDate ? (row.costToDate > 0 ? C.red : C.green) : C.textSecondary }}>{row.costToDate != null ? (row.costToDate > 0 ? '+' : '-') + fmt(row.costToDate) : '—'}</td>}
                       </tr>
                     ))}
