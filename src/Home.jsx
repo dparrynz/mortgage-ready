@@ -20,9 +20,9 @@ const PLAN_PATH = `${PLAYBOOK}/book-a-call`;
 // 10% matches the Borrow Checker's minimum for people who aren't eligible for
 // a Kāinga Ora First Home Loan.
 const DEPOSITS = [
-  { pct: 5, note: ['with a First Home Loan,', 'if you meet the criteria'] },
-  { pct: 10, note: [] },
-  { pct: 20, note: [] },
+  { pct: 5, note: 'With a First Home Loan, if you meet the criteria' },
+  { pct: 10 },
+  { pct: 20 },
 ];
 
 // Timeframes come from the journey page (first-home-playbook/content.js).
@@ -86,7 +86,9 @@ function BrickHouse({ pct, size }) {
   );
 }
 
-function DepositPicker({ go, isMobile, stacked, h2 }) {
+function DepositPicker({ go, isMobile, stacked, wide, h2 }) {
+  // The house is sized to match the height of the buttons plus the number.
+  const big = wide ? 80 : 70;
   const [price, setPrice] = useState(750000);
   const [pct, setPct] = useState(20);
   const current = DEPOSITS.find((d) => d.pct === pct);
@@ -111,7 +113,7 @@ function DepositPicker({ go, isMobile, stacked, h2 }) {
 
       <div style={{ flex: '1.22 1 0', minWidth: 0, display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'flex-start' : 'center', justifyContent: 'space-between', gap: '28px' }}>
         <div>
-          <div role="group" aria-label="Deposit size" style={{ display: 'flex', gap: '8px', marginBottom: '34px' }}>
+          <div role="group" aria-label="Deposit size" style={{ display: 'flex', gap: '8px', marginBottom: '42px' }}>
             {DEPOSITS.map((d) => {
               const on = d.pct === pct;
               return (
@@ -121,19 +123,14 @@ function DepositPicker({ go, isMobile, stacked, h2 }) {
               );
             })}
           </div>
-          <div aria-live="polite">
-            <p style={{ margin: 0, fontFamily: HEADING, fontWeight: 700, fontSize: isMobile ? '64px' : '70px', lineHeight: 1, letterSpacing: '-0.02em', color: C.sky, whiteSpace: 'nowrap' }}>{money(price * pct / 100)}</p>
-            {/* Beside the house, the 5% note hangs below the block without adding
-                to its height, so the house stays lined up whichever size is picked. */}
-            <p style={{ position: 'relative', margin: '20px 0 0', fontSize: '18px', lineHeight: 1.4, minHeight: isMobile ? '76px' : 'auto' }}>
-              <strong>{pct}% deposit</strong>
-              <span style={{ display: 'block', ...(isMobile ? {} : { position: 'absolute', top: '100%', left: 0, whiteSpace: 'nowrap' }) }}>
-                {current.note.map((line) => <span key={line} style={{ display: 'block' }}>{line}</span>)}
-              </span>
-            </p>
+          <div aria-live="polite" style={{ position: 'relative' }}>
+            <p style={{ margin: 0, fontFamily: HEADING, fontWeight: 700, fontSize: isMobile ? '64px' : `${big}px`, lineHeight: 1, letterSpacing: '-0.02em', color: C.sky, whiteSpace: 'nowrap' }}>{money(price * pct / 100)}</p>
+            {/* Only 5% has a note. Beside the house it hangs below the number
+                without adding to the height, so the house stays lined up. */}
+            <p style={{ margin: 0, paddingTop: '18px', width: '212px', fontSize: '18px', lineHeight: 1.4, ...(isMobile ? { minHeight: '69px' } : { position: 'absolute', top: '100%', left: 0 }) }}>{current.note}</p>
           </div>
         </div>
-        <BrickHouse pct={pct} size={isMobile ? '270px' : '225px'} />
+        <BrickHouse pct={pct} size={isMobile ? '270px' : `${Math.round((big + 90) / 0.85)}px`} />
       </div>
     </div>
   );
@@ -189,7 +186,7 @@ export default function Home({ go }) {
 
       {/* 1. Deposit */}
       <section style={{ padding: pad }}>
-        <div style={wrap}><DepositPicker go={go} isMobile={isMobile} stacked={stacked} h2={h2} /></div>
+        <div style={wrap}><DepositPicker go={go} isMobile={isMobile} stacked={stacked} wide={width >= 1200} h2={h2} /></div>
       </section>
 
       {/* 2. How long */}
