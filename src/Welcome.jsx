@@ -1,6 +1,6 @@
 import React from 'react';
 import { C, card, useWindowWidth } from '../ParryFSApp.jsx';
-import { PlaybookVideo } from './first-home-playbook/shared.jsx';
+import { PlaybookVideo, BOOKINGS_URL } from './first-home-playbook/shared.jsx';
 import { PLAYBOOK_VIDEOS, PLAYBOOK_VIDEO_CAPTIONS } from './first-home-playbook/videos.js';
 
 // Landing page for people arriving from the Facebook / Instagram lead form's
@@ -17,7 +17,7 @@ function Link({ to, go, style, children }) {
 const NEXT = [
   { title: 'Run the Borrow Checker', body: 'It works out what you could borrow using typical bank lending criteria. Rough numbers are fine to start.' },
   { title: 'Look around the Playbook', body: 'Guides on deposits, hidden costs and Kāinga Ora, plus the full journey from pre-approval to keys.' },
-  { title: 'Talk to us when you are ready', body: "Not sure what your results mean? We'll go through them with you. Free, no pressure, no credit check." },
+  { title: "We'll call you", body: "We'll answer your questions and go through your results if you have them. Free, no pressure, no credit check. The call may come from a number you don't recognise." },
 ];
 
 export default function Welcome({ go }) {
@@ -30,7 +30,7 @@ export default function Welcome({ go }) {
       <div style={{ ...card, padding: isMobile ? '1.5rem' : '2.25rem' }}>
         <PlaybookVideo videoId={PLAYBOOK_VIDEOS.welcome} caption={PLAYBOOK_VIDEO_CAPTIONS.welcome} />
 
-        <h2 style={{ margin: '0 0 1.25rem', fontSize: isMobile ? '22px' : '26px', fontWeight: 700, color: C.navy }}>Your next steps</h2>
+        <h2 style={{ margin: '0 0 1.25rem', fontSize: isMobile ? '22px' : '26px', fontWeight: 700, color: C.navy }}>What happens next</h2>
         <ol style={{ listStyle: 'none', margin: '0 0 1.75rem', padding: 0, display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
           {NEXT.map((n, i) => (
             <li key={n.title} style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
@@ -51,9 +51,12 @@ export default function Welcome({ go }) {
             Explore the Playbook
           </Link>
         </div>
-        <p style={{ margin: '1.25rem 0 0', fontSize: '14px', color: C.textSecondary }}>
-          Rather talk it through first? <Link to="/first-home-playbook/book-a-call" go={go} style={{ color: C.accent, fontWeight: 600 }}>Get your plan</Link>
-        </p>
+        <div style={{ margin: '1.75rem 0 0', padding: '1.1rem 1.25rem', borderRadius: '14px', background: C.inputBg, display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'center', justifyContent: 'space-between', gap: '0.9rem' }}>
+          <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, color: C.navy }}>Want to choose when we call?</p>
+          <a href={BOOKINGS_URL} target="_blank" rel="noopener noreferrer" style={{ padding: '13px 22px', borderRadius: '12px', border: `1px solid ${C.navy}`, background: 'white', color: C.navy, fontWeight: 600, fontSize: '15px', textDecoration: 'none', textAlign: 'center', whiteSpace: 'nowrap' }}>
+            Book a time
+          </a>
+        </div>
       </div>
     </div>
   );

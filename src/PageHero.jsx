@@ -28,7 +28,7 @@ const PLAYBOOK_PAGES = {
 };
 
 export function heroFor(tab, path) {
-  if (tab === 'welcome') return { title: 'Thanks for getting in touch', sub: "We've got your details. While you're here, this is the best place to start.", crumbs: [{ label: 'Home', to: '/' }], crumb: 'Welcome' };
+  if (tab === 'welcome') return { title: 'Thanks for getting in touch', sub: "We've got your details and we'll call you within the next day or two.", crumbs: [{ label: 'Home', to: '/' }], crumb: 'Welcome' };
   if (tab === 'articles') return articlesHero(path);
   if (TOOL_PAGES[tab]) return { ...TOOL_PAGES[tab], crumbs: [{ label: 'Home', to: '/' }] };
   if (tab === 'first-home-playbook') {

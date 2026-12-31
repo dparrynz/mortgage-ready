@@ -32,7 +32,7 @@ export default function Calculator({ onExit, onBackToHub, onNavigate }) {
   const handleSaveConfirm = async () => {
     if (!pendingSave) return;
     const name = scenarioName.trim() || 'My Scenario';
-    await supabase.saveScenario(name, pendingSave.inputs, pendingSave.results);
+    await supabase.saveScenario(name, pendingSave.results);
     setShowSaveName(false);
     setPendingSave(null);
     setScenarioName('');
@@ -46,6 +46,7 @@ export default function Calculator({ onExit, onBackToHub, onNavigate }) {
       <BorrowChecker
         onSavePrompt={!user ? () => setShowAuthModal(true) : null}
         onSave={user ? handleSavePrompt : null}
+        onTalk={() => onNavigate('/book-a-call')}
       />
 
       {showAuthModal && (
