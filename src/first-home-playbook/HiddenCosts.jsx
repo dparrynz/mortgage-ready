@@ -7,8 +7,8 @@ import { PlaybookHeader, PlaybookDisclaimer } from './shared.jsx';
 // line card. Enough to budget with confidence, not a technical guide.
 
 const COSTS = [
-  { id: 'legal', title: 'Legal fees', fact: 'Usually a few thousand dollars', body: 'A lawyer or conveyancer reviews your agreement, transfers the title and manages settlement. Some charge a fixed fee, others charge based on the time and work involved.' },
-  { id: 'building', title: 'Building report', fact: 'A few hundred to around $1,000', body: 'An inspector checks for structural issues, moisture and other problems that could be costly later. The cost depends on the type and size of the property.' },
+  { id: 'legal', title: 'Legal fees', fact: 'Often around $1,500 to $2,500', body: 'A lawyer or conveyancer reviews your agreement, transfers the title and manages settlement. Some charge a fixed fee, others charge based on the time and work involved.' },
+  { id: 'building', title: 'Building report', fact: 'Often around $500 to $900', body: 'An inspector checks for structural issues, moisture and other problems that could be costly later. The cost depends on the type and size of the property.' },
   { id: 'lim', title: 'LIM report', fact: 'From the council', body: 'Shows consents, code compliance, rates and any known issues with the property or land.' },
   { id: 'valuation', title: 'Registered valuation', fact: 'Sometimes required', body: "An independent registered valuer confirms the property's market value, so you and your lender know you're not paying more than it's worth. Some lenders require one before confirming your loan." },
   { id: 'moving', title: 'Moving costs', fact: 'Easy to underestimate', body: 'Removalists, connecting power and internet, and insurance for your new home.' },
@@ -33,9 +33,9 @@ const Icon = ({ id }) => (
 // Colours are picked inside the component: C isn't ready at import time
 // (ParryFSApp.jsx and the Playbook import each other).
 const WHEN = [
-  { title: 'Before you go unconditional', items: 'Building report, LIM and any registered valuation', colour: 'red' },
+  { title: 'Before you go unconditional', items: 'Building report, LIM and any registered valuation', colour: 'sky' },
   { title: 'On settlement day', items: 'Legal fees', colour: 'sky' },
-  { title: 'Once you move in', items: 'Moving costs, rates and insurance', colour: 'navy' },
+  { title: 'Once you move in', items: 'Moving costs, rates and insurance', colour: 'sky' },
 ];
 
 export default function HiddenCosts({ onNavigate }) {
@@ -49,15 +49,15 @@ export default function HiddenCosts({ onNavigate }) {
 
       {/* The costs */}
       <section style={box}>
-        <h2 style={{ margin: '0 0 14px', fontFamily: C.headingFont, fontSize: '24px', fontWeight: 700, color: C.navy }}>6 costs to plan for</h2>
+        <h2 style={{ margin: '0 0 14px', fontFamily: C.headingFont, fontSize: '28px', lineHeight: 1.15, fontWeight: 700, color: C.navy }}>6 costs to plan for</h2>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, minmax(0, 1fr))', gap: isMobile ? '10px' : '14px' }}>
           {COSTS.map((c) => (
             <div key={c.id} style={{ background: C.inputBg, borderRadius: '18px', padding: isMobile ? '14px' : '18px', display: 'flex', flexDirection: isMobile ? 'row' : 'column', gap: isMobile ? '12px' : 0 }}>
               <div style={{ marginBottom: isMobile ? 0 : '14px' }}><Icon id={c.id} /></div>
               <div>
-                <p style={{ margin: '0 0 3px', fontSize: '16px', fontWeight: 600, color: C.navy }}>{c.title}</p>
-                <p style={{ margin: '0 0 8px', fontSize: '13px', fontWeight: 600, color: C.accent }}>{c.fact}</p>
-                <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.55, color: C.textSecondary }}>{c.body}</p>
+                <p style={{ margin: '0 0 3px', fontSize: '17px', fontWeight: 600, color: C.navy }}>{c.title}</p>
+                <p style={{ margin: '0 0 8px', fontSize: '15px', fontWeight: 600, color: C.accent }}>{c.fact}</p>
+                <p style={{ margin: 0, fontSize: '16px', lineHeight: 1.55, color: C.textSecondary }}>{c.body}</p>
               </div>
             </div>
           ))}
@@ -67,26 +67,25 @@ export default function HiddenCosts({ onNavigate }) {
       {/* One panel: timeline on the left, bottom line coming out of it on the right */}
       <section style={{ ...card, padding: isMobile ? '10px' : '12px', marginBottom: '1rem', display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '12px', alignItems: 'stretch' }}>
         <div style={{ flex: '3 1 0', minWidth: 0, padding: isMobile ? '1.1rem 0.75rem 0.75rem' : '1.5rem 1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          <h2 style={{ margin: '0 0 16px', fontFamily: C.headingFont, fontSize: '24px', fontWeight: 700, color: C.navy }}>When they come up</h2>
+          <h2 style={{ margin: '0 0 16px', fontFamily: C.headingFont, fontSize: '28px', lineHeight: 1.15, fontWeight: 700, color: C.navy }}>When they come up</h2>
           {WHEN.map((w, i) => (
             <div key={w.title} style={{ display: 'flex', gap: '12px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '28px' }}>
-                <span style={{ width: '28px', height: '28px', borderRadius: '50%', background: C[w.colour], color: '#FFFFFF', fontSize: '13px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
+                <span style={{ width: '28px', height: '28px', borderRadius: '50%', background: C[w.colour], color: '#FFFFFF', fontSize: '15px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
                 {i < WHEN.length - 1 && <span style={{ width: '2px', flex: 1, minHeight: '18px', background: '#D5E0F2' }} />}
               </div>
               <div style={{ paddingBottom: i < WHEN.length - 1 ? '14px' : 0 }}>
-                <p style={{ margin: '2px 0 2px', fontSize: '15px', fontWeight: 600, color: C.navy }}>{w.title}</p>
-                <p style={{ margin: 0, fontSize: '14px', color: C.textSecondary }}>{w.items}</p>
+                <p style={{ margin: '2px 0 2px', fontSize: '16px', fontWeight: 600, color: C.navy }}>{w.title}</p>
+                <p style={{ margin: 0, fontSize: '16px', color: C.textSecondary }}>{w.items}</p>
               </div>
             </div>
           ))}
         </div>
 
         <div style={{ flex: '2 1 0', minWidth: 0, background: C.navy, color: '#FFFFFF', borderRadius: '18px', padding: isMobile ? '1.4rem' : '1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          <p style={{ margin: '0 0 8px', fontSize: '13px', fontWeight: 600, color: '#9DC4F3', textTransform: 'uppercase', letterSpacing: '0.05em' }}>The bottom line</p>
-          <p style={{ margin: '0 0 20px', fontSize: isMobile ? '17px' : '19px', lineHeight: 1.5, fontWeight: 500 }}>Set aside a buffer of $3,000 to $5,000 for legal, building and LIM costs, and talk it through before you make an offer.</p>
-          <a href="/first-home-playbook/calculator" onClick={go('/calculator')} style={{ display: 'block', textAlign: 'center', padding: '15px', borderRadius: '12px', background: C.red, color: '#FFFFFF', fontWeight: 600, fontSize: '16px', textDecoration: 'none', marginBottom: '10px' }}>Check what I could borrow</a>
-          <a href="/first-home-playbook/book-a-call" onClick={go('/book-a-call')} style={{ display: 'block', textAlign: 'center', padding: '14px', borderRadius: '12px', border: '1px solid #3A4C70', color: '#FFFFFF', fontWeight: 600, fontSize: '15px', textDecoration: 'none' }}>Get your plan</a>
+          <p style={{ margin: '0 0 20px', fontFamily: C.headingFont, fontSize: isMobile ? '20px' : '23px', lineHeight: 1.35, fontWeight: 500 }}>Set aside a buffer of $3,000 to $5,000 for legal, building and LIM costs, and talk it through before you make an offer.</p>
+          <a href="/first-home-playbook/calculator" onClick={go('/calculator')} style={{ display: 'block', textAlign: 'center', padding: '15px', borderRadius: '12px', background: C.red, color: '#FFFFFF', fontWeight: 600, fontSize: '17px', textDecoration: 'none', marginBottom: '10px' }}>Check what I could borrow</a>
+          <a href="/first-home-playbook/book-a-call" onClick={go('/book-a-call')} style={{ display: 'block', textAlign: 'center', padding: '14px', borderRadius: '12px', border: '1px solid #3A4C70', color: '#FFFFFF', fontWeight: 600, fontSize: '16px', textDecoration: 'none' }}>Get your plan</a>
         </div>
       </section>
 

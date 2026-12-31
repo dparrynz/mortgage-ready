@@ -158,7 +158,7 @@ export default function BookACall({ onExit, onBackToHub, onNavigate }) {
     <div>
       <PlaybookHeader title="Get Your Plan" onExit={onExit} onBackToHub={onBackToHub} />
       {isMobile ? (
-        <div style={{ display: 'grid', gap: '1rem' }}>{booking}{enquiry}{expect}</div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '1rem' }}>{booking}{enquiry}{expect}</div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 5fr) minmax(0, 6fr)', gap: '1rem', alignItems: 'start' }}>
           <div style={{ display: 'grid', gap: '1rem' }}>{booking}{expect}</div>

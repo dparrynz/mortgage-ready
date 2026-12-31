@@ -60,7 +60,7 @@ export const TILES = [
 export function PlaybookDisclaimer() {
   return (
     <div style={{ background: C.inputBg, borderRadius: '12px', padding: '1rem', border: `1px solid ${C.borderLight}`, marginTop: '1.5rem' }}>
-      <p style={{ fontSize: '12px', color: C.textSecondary, margin: 0, lineHeight: 1.6 }}>
+      <p style={{ fontSize: '14px', color: C.textSecondary, margin: 0, lineHeight: 1.6 }}>
         This is general information only and doesn't take your personal situation into account.
       </p>
     </div>
