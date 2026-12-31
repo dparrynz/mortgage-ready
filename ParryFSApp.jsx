@@ -1533,7 +1533,8 @@ const TopNav = ({ path, go, user, authLoading, onSignIn, onSignOut, onSavedScena
                 </div>
               )}
             </div>
-            <NavLink to="/first-home-playbook/book-a-call" go={go} style={planBtn}>Get your plan</NavLink>
+            {/* White outline, so red stays for the main action on the page itself */}
+            <NavLink to="/first-home-playbook/book-a-call" go={go} style={{ ...planBtn, background: 'transparent', border: '1px solid white' }}>Get your plan</NavLink>
             {account}
           </>
         )}
