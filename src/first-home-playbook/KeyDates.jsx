@@ -99,11 +99,11 @@ export function KeyDatesPrompt({ onStart, auction }) {
       <p style={{ margin: '0 0 0.4rem', fontSize: '17px', fontWeight: 700, fontFamily: C.headingFont, display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
         <CalendarIcon /> {auction ? 'Won the auction?' : 'Offer accepted?'}
       </p>
-      <p style={{ margin: '0 0 0.9rem', fontSize: '14px', color: '#D6E2F5', lineHeight: 1.5 }}>
+      <p style={{ margin: '0 0 0.9rem', fontSize: '16px', color: '#D6E2F5', lineHeight: 1.5 }}>
         Add the dates from your agreement and we'll remind you before each one, so nothing sneaks up on you.
       </p>
-      <button type="button" onClick={onStart} style={{ ...primaryBtn, padding: '0.8rem 1.25rem' }}>Add my key dates</button>
-      <p style={{ margin: '0.7rem 0 0', fontSize: '12px', color: '#A9B8D0' }}>Takes about 2 minutes. Have your Sale and Purchase Agreement handy.</p>
+      <button type="button" onClick={onStart} style={{ ...primaryBtn, background: 'white', color: C.navy, boxShadow: 'none', fontSize: '16px', fontWeight: 600, padding: '0.85rem 1.4rem' }}>Add my key dates</button>
+      <p style={{ margin: '0.7rem 0 0', fontSize: '14px', color: '#C2CDE2' }}>Takes about 2 minutes. Have your Sale and Purchase Agreement handy.</p>
     </div>
   );
 }
@@ -111,7 +111,7 @@ export function KeyDatesPrompt({ onStart, auction }) {
 // Shown in the early stages (pre-approval, house hunting, homework): one date,
 // so a pre-approval doesn't quietly run out while they're looking
 export function PreapprovalPrompt({ kd }) {
-  const { card, fieldLabel, dateInput } = styles();
+  const { fieldLabel, dateInput } = styles();
   const [date, setDate] = useState('');
   const [problem, setProblem] = useState('');
   const today = todayIso();
@@ -122,20 +122,17 @@ export function PreapprovalPrompt({ kd }) {
     kd.save({ ...kd.dates, preapproval: date });
   };
   return (
-    <form onSubmit={submit} style={{ ...card, marginBottom: '1rem' }}>
-      <p style={{ margin: '0 0 0.35rem', fontSize: '16px', fontWeight: 700, color: C.navy, fontFamily: C.headingFont, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        <CalendarIcon colour={C.sky} size={20} /> Pre-approved?
-      </p>
-      <p style={{ margin: '0 0 0.8rem', fontSize: '14px', color: C.textSecondary, lineHeight: 1.5 }}>
+    <form onSubmit={submit}>
+      <p style={{ margin: '0 0 0.8rem', fontSize: '16px', color: C.textSecondary, lineHeight: 1.5 }}>
         Most pre-approvals last 3 to 6 months. Add the date yours expires and we'll remind you {PREAPPROVAL_REMIND_DAYS / 7} weeks before, so it doesn't run out while you're looking.
       </p>
       <label htmlFor="kd-preapproval-quick" style={{ ...fieldLabel, display: 'block', marginBottom: '0.35rem' }}>Pre-approval expires</label>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
         <input id="kd-preapproval-quick" type="date" min={today} value={date} onChange={(e) => { setDate(e.target.value); setProblem(''); }} style={{ ...dateInput, flex: '1 1 180px', width: 'auto' }} />
-        <button type="submit" style={{ ...primaryBtn, padding: '0.7rem 1.25rem' }}>Save</button>
+        <button type="submit" style={{ ...primaryBtn, background: C.navy, boxShadow: 'none', padding: '0.7rem 1.4rem' }}>Save</button>
       </div>
       {problem && <p role="alert" style={{ margin: '0.6rem 0 0', fontSize: '14px', color: '#B3261E', fontWeight: 600 }}>{problem}</p>}
-      <p style={{ margin: '0.6rem 0 0', fontSize: '12px', color: C.textSecondary }}>Your approval letter or your adviser can tell you the date.</p>
+      <p style={{ margin: '0.6rem 0 0', fontSize: '14px', color: C.textSecondary }}>Your approval letter or your adviser can tell you the date.</p>
     </form>
   );
 }

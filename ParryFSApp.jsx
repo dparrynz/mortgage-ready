@@ -303,7 +303,7 @@ const supabase = (() => {
     if (!res.ok) return { error: 'Your account could not be deleted. Please try again, or email dan@parryfs.com and we will do it for you.' };
     // The account is gone. Clear this device too: the sign-in and the copies
     // of key dates and journey ticks kept here for signed-out use.
-    for (const k of ['sb_session', 'fhp_key_dates_v1', 'fhp_journey_progress_v1']) {
+    for (const k of ['sb_session', 'fhp_key_dates_v1', 'fhp_journey_progress_v1', 'fhp_journey_stage_v1']) {
       try { localStorage.removeItem(k); } catch (e) {}
     }
     return { error: null };
@@ -502,8 +502,9 @@ const SegmentedToggle = ({ options, value, onChange }) => (
         key={opt.value}
         type="button"
         onClick={() => onChange(opt.value)}
+        aria-pressed={value === opt.value}
         style={{
-          background: value === opt.value ? C.red : 'transparent',
+          background: value === opt.value ? C.sky : 'transparent',
           color: value === opt.value ? 'white' : C.textSecondary,
           border: 'none', fontWeight: value === opt.value ? '600' : '500',
           padding: '8px 16px',
@@ -512,7 +513,7 @@ const SegmentedToggle = ({ options, value, onChange }) => (
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: '8px',
-          fontSize: '13px',
+          fontSize: '15px',
           cursor: 'pointer',
           transition: 'all 0.15s',
           whiteSpace: 'nowrap',

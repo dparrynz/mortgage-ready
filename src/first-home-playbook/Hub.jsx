@@ -56,11 +56,11 @@ export default function Hub({ onExit, onNavigate }) {
           <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'flex-end', justifyContent: 'space-between', gap: '1.5rem 2rem' }}>
             <div style={{ maxWidth: '36rem' }}>
               <h2 style={{ ...h2, fontSize: isMobile ? '28px' : '38px', marginBottom: '0.6rem' }}>Start with your journey</h2>
-              <p style={{ fontSize: '17px', lineHeight: 1.55, color: '#DCE6F5', margin: 0 }}>Eight stages from pre-approval to keys, with what to do and who to call at each one.</p>
+              <p style={{ fontSize: '17px', lineHeight: 1.55, color: '#DCE6F5', margin: 0 }}>Nine stages from getting ready to keys, with what to do and who to call at each one.</p>
             </div>
             {!isMobile && <TileLink path="/journey" onNavigate={onNavigate} style={button}>{progress ? 'Continue your journey' : 'See the journey'}</TileLink>}
           </div>
-          <ol style={{ listStyle: 'none', margin: isMobile ? '1.5rem 0' : '2rem 0 0', padding: 0, display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : width < 1080 ? 'repeat(4, minmax(0, 1fr))' : 'repeat(8, minmax(0, 1fr))', gap: isMobile ? '0.6rem 1rem' : '18px 6px' }}>
+          <ol style={{ listStyle: 'none', margin: isMobile ? '1.5rem 0' : '2rem 0 0', padding: 0, display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : width < 1080 ? 'repeat(3, minmax(0, 1fr))' : 'repeat(9, minmax(0, 1fr))', gap: isMobile ? '0.6rem 1rem' : '18px 6px' }}>
             {JOURNEY_STAGES_NEGOTIATION.map((s, i) => (
               <li key={s.title} style={isMobile ? { display: 'flex', gap: '0.6rem', fontSize: '15px', lineHeight: 1.4 } : { fontSize: '15px', lineHeight: 1.35 }}>
                 {isMobile
@@ -72,7 +72,7 @@ export default function Hub({ onExit, onNavigate }) {
           </ol>
           {progress && (
             <div style={{ margin: isMobile ? '0 0 1.5rem' : '1.75rem 0 0' }}>
-              <p style={{ fontSize: '15px', margin: '0 0 0.5rem' }}>{progress.doneTodos} of {progress.totalTodos} to-dos done</p>
+              <p style={{ fontSize: '15px', margin: '0 0 0.5rem' }}>{progress.doneTodos} to-do{progress.doneTodos === 1 ? '' : 's'} done so far</p>
               <div style={{ height: '8px', borderRadius: '4px', background: '#2A3B5E', overflow: 'hidden' }}>
                 <div style={{ width: `${progress.pct}%`, height: '100%', background: '#9DC4F3' }} />
               </div>

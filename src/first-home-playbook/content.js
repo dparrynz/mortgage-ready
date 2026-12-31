@@ -199,25 +199,111 @@ export const JOURNEY_RELATED_ROUTES = {
 };
 
 export const JOURNEY_STAGES_NEGOTIATION = [
-  { title: 'Pre-approval', time: '1 to 3 weeks', desc: "Before you start looking, find out what you can borrow. Your adviser looks at your income, expenses, deposit and debts, then gets a bank to approve you in principle. Most pre-approvals last 3 to 6 months, so you can house hunt knowing your budget.", who: ['Mortgage adviser', 'Bank'], todos: ['Book a call with your adviser', 'Gather payslips and bank statements', 'Know where your deposit is coming from'], related: ['Are You Ready?', 'Borrow Checker', 'Deposit Sources', 'Kāinga Ora explained', 'Kāinga Ora Qualifying Quiz'] },
-  { title: 'House hunting', time: 'Weeks to months', desc: "Plan your weekends around open homes and pick a shortlist each week, so you're not rushing between them. Set up saved searches on Trade Me Property and realestate.co.nz so new listings come to you. Get to know a few local agents, as they often hear about homes before they're advertised. Remember the agent works for the seller, so keep your top price to yourself.", who: ['Agent'], todos: ['Ask the agent for the property documents', 'Ask about the method of sale', 'Check if the property is in a flood zone with the Auckland Flood Viewer'], related: ['Hidden costs', 'Glossary'] },
-  { title: 'Homework', time: '1 to 2 weeks', desc: "Found one you like? Ask the agent for the property documents and pass them to your solicitor. Check the property can be insured, look at flood maps and recent sales nearby, and talk to your adviser to make sure it fits your approval. Online value estimates are a rough guide only.", who: ['Solicitor', 'Insurer', 'Mortgage adviser'], todos: ['Send documents to your solicitor', 'Check insurability', 'Talk to your adviser about the property'], related: ['Glossary'] },
-  { title: 'Making an offer', time: 'A few days', desc: "Most offers use the standard Agreement for Sale and Purchase. Have your solicitor look over it before you sign, and add conditions that protect you, like finance, a building report and a LIM. Make your conditions subject to 10 working days, which gives everyone time to work through them. If an agent pushes for a quick signature, taking a day to get advice is normal.", who: ['Solicitor', 'Agent', 'Mortgage adviser'], todos: ['Solicitor reviews the agreement', 'Add finance, building and LIM conditions', 'Sign and negotiate'], related: ['Glossary'] },
-  { title: 'Conditional period', time: 'Usually 10 working days', desc: "The busiest stage. Each condition has a due date: we send the agreement to the bank for final approval, a building inspector checks the property, your solicitor reviews the LIM, and you confirm insurance. If something serious comes up, your solicitor can advise whether to renegotiate or walk away.", who: ['Mortgage adviser', 'Building inspector', 'Valuer', 'Solicitor', 'Insurer'], todos: ['Finance approved', 'Building report reviewed', 'LIM reviewed', 'Insurance quote confirmed'], related: ['Hidden costs'] },
-  { title: 'Unconditional', time: '1 day', desc: "Once every condition is met, your solicitor tells the seller's solicitor and the deal is locked in. The seller's deposit, often 10% of the price, is usually paid now into the agent's trust account. We then finalise your loan structure and you accept the bank's loan offer.", who: ['Solicitor', 'Agent', 'Mortgage adviser'], todos: ['Pay the seller deposit', 'Finalise loan structure', "Accept the bank's loan offer"], related: ['Deposit Sources'] },
-  { title: 'Settlement', time: 'Usually 2 to 8 weeks later', desc: "The day money moves and the house becomes yours. You sign your loan documents with your solicitor, apply for your KiwiSaver withdrawal early (providers need several working days), and make sure insurance starts from settlement day. A day or two before, you do a pre-settlement inspection to check everything is as agreed.", who: ['Solicitor', 'Bank', 'Insurer'], todos: ['Sign loan documents', 'Apply for KiwiSaver withdrawal', 'Insurance in place from settlement', 'Pre-settlement inspection'], related: ['Hidden costs'] },
-  { title: 'Keys', time: 'Settlement day', desc: "Once the seller's solicitor confirms settlement, the agent releases your keys, often in the early afternoon. Set up power, internet and contents insurance, and check when your first repayment comes out. Book a catch up with your adviser in the first year to review your loan as fixed terms roll over.", who: ['Agent'], todos: ['Set up power and internet', 'Check your first repayment date', 'Book a review with your adviser'], related: ['Book a call'] },
+  { title: 'Getting ready', time: 'At your own pace', desc: "Work out where you stand, even if buying is a while away. A few quick checks now make everything after this easier.", who: ['Mortgage adviser'], todos: ["See what you could borrow", "Check your KiwiSaver balance and the date you joined", "Work out where your deposit will come from", "List your debts and credit card limits"], related: ['Are You Ready?', 'Borrow Checker', 'Deposit Sources', 'Kāinga Ora explained', 'Kāinga Ora Qualifying Quiz'] },
+  { title: 'Pre-approval', time: '1 to 3 weeks', desc: "Before you start looking, find out what you can borrow. Your adviser looks at your income, expenses, deposit and debts, then gets a bank to approve you in principle. Most pre-approvals last 3 to 6 months, so you can house hunt knowing your budget.", who: ['Mortgage adviser', 'Bank'], todos: ["Talk to an adviser", "Gather your payslips and bank statements", "Ask your KiwiSaver provider for an eligibility letter", "Choose a solicitor"], related: ['Deposit Sources', 'Kāinga Ora explained', 'Kāinga Ora Qualifying Quiz'] },
+  { title: 'House hunting', time: 'Weeks to months', desc: "Plan your weekends around open homes and pick a shortlist each week, so you're not rushing between them. Set up saved searches on Trade Me Property and realestate.co.nz so new listings come to you. Get to know a few local agents, as they often hear about homes before they're advertised. Remember the agent works for the seller, so keep your top price to yourself.", who: ['Agent'], todos: ["Set your budget", "Ask how the home is being sold", "Ask the agent for the property documents", "Check the council's flood maps"], related: ['Hidden costs', 'Glossary'] },
+  { title: 'Homework', time: '1 to 2 weeks', desc: "Found one you like? Ask the agent for the property documents and pass them to your solicitor. Check the property can be insured, look at flood maps and recent sales nearby, and talk to your adviser to make sure it fits your approval. Online value estimates are a rough guide only.", who: ['Solicitor', 'Insurer', 'Mortgage adviser'], todos: ["Send the documents to your solicitor", "Tell your solicitor if you're using KiwiSaver", "Check you can get insurance", "Check the home fits your pre-approval", "Set money aside for reports and legal fees"], related: ['Glossary'] },
+  { title: 'Making an offer', time: 'A few days', desc: "Most offers use the standard Agreement for Sale and Purchase. Have your solicitor look over it before you sign, and add conditions that protect you, like finance, a building report and a LIM. Make your conditions subject to 10 working days, which gives everyone time to work through them. If an agent pushes for a quick signature, taking a day to get advice is normal.", who: ['Solicitor', 'Agent', 'Mortgage adviser'], todos: ["Have your solicitor check the agreement", "Ask your solicitor about finance, building and LIM conditions", "Decide if KiwiSaver goes towards the deposit or settlement", "Agree your dates", "Sign your offer"], related: ['Glossary'] },
+  { title: 'Conditional period', time: 'Usually 10 working days', desc: "The busiest stage. Each condition has a due date: we send the agreement to the bank for final approval, a building inspector checks the property, your solicitor reviews the LIM, and you confirm insurance. If something serious comes up, your solicitor can advise whether to renegotiate or walk away.", who: ['Mortgage adviser', 'Building inspector', 'Valuer', 'Solicitor', 'Insurer'], todos: ["Start your KiwiSaver withdrawal, if you're using it", "Get the bank's final approval", "Get a valuation, if the bank asks for one", "Read the building report", "Go through the LIM with your solicitor", "Get an insurance quote"], related: ['Hidden costs'] },
+  { title: 'Unconditional', time: '1 day', desc: "Once every condition is met, your solicitor tells the seller's solicitor and the deal is locked in. The seller's deposit, often 10% of the price, is usually paid now into the agent's trust account. We then finalise your loan structure and you accept the bank's loan offer.", who: ['Solicitor', 'Agent', 'Mortgage adviser'], todos: ["Pay the deposit", "Choose your loan structure", "Accept the bank's loan offer"], related: ['Deposit Sources'] },
+  { title: 'Settlement', time: 'Usually 2 to 8 weeks later', desc: "The day money moves and the house becomes yours. You sign your loan documents with your solicitor, check your KiwiSaver money has come through, and make sure insurance starts from settlement day. A day or two before, you do a pre-settlement inspection to check everything is as agreed.", who: ['Solicitor', 'Bank', 'Insurer'], todos: ["Let your adviser know if your job or debts change", "Check your KiwiSaver money has come through", "Sign your loan documents", "Have your house insurance start on settlement day", "Do your pre-settlement inspection"], related: ['Hidden costs'] },
+  { title: 'Keys', time: 'Settlement day', desc: "Once the seller's solicitor confirms settlement, the agent releases your keys, often in the early afternoon. Set up power, internet and contents insurance, and check when your first repayment comes out. Book a catch up with your adviser in the first year to review your loan as fixed terms roll over.", who: ['Agent'], todos: ["Set up power and internet", "Set up contents insurance", "Note your first repayment date", "Book a loan review"], related: ['Book a call'] },
 ];
 
 export const JOURNEY_STAGES_AUCTION_OVERRIDES = {
-  2: { title: 'Homework before auction', time: 'Before auction day', desc: "A winning bid at auction is unconditional, so all your checks happen before auction day. Your solicitor reviews the auction documents, you get your own building report, and you confirm insurance. Let your adviser know early, as the bank may want a valuation before it will confirm finance for this property.", who: ['Solicitor', 'Building inspector', 'Insurer', 'Mortgage adviser'], todos: ['Solicitor reviews auction documents', 'Get your own building report', 'Confirm insurance', 'Confirm finance for this property'], related: ['Glossary'] },
-  3: { title: 'Auction day', time: 'On the day', desc: "Bid in the room or by phone. Set your top price beforehand so you don't get caught up in the moment, register to bid, and have your deposit ready to pay on the day. If the hammer falls on your bid, you've bought it.", who: ['Agent', 'Mortgage adviser'], todos: ['Set your top price', 'Register to bid', 'Bring the deposit arrangements'], related: ['Glossary'] },
-  4: { title: 'Unconditional on the day', time: 'Same day', desc: "There's no conditional period at auction. You sign the agreement straight after the auction and the deposit is usually paid on the day. Your solicitor takes it from there.", who: ['Solicitor', 'Agent'], todos: ['Pay the seller deposit', 'Sign the agreement'], related: ['Deposit Sources'] },
-  5: { title: 'Finalise the loan', time: 'Before settlement', desc: "We finalise your loan structure and repayments, then you accept the bank's loan offer. It's the same as a negotiated sale, just without the conditional period first.", who: ['Mortgage adviser', 'Bank'], todos: ['Finalise loan structure', "Accept the bank's loan offer"], related: ['Deposit Sources'] },
+  3: { title: 'Homework before auction', time: 'Before auction day', desc: "A winning bid at auction is unconditional, so all your checks happen before auction day. Your solicitor reviews the auction documents, you get your own building report, and you confirm insurance. Let your adviser know early, as the bank may want a valuation before it will confirm finance for this property.", who: ['Solicitor', 'Building inspector', 'Insurer', 'Mortgage adviser'], todos: ["Have your solicitor check the auction documents", "Tell your solicitor if you're using KiwiSaver", "Get your own building report", "Check you can get insurance", "Get the bank's approval for this home", "Check you have cash for the deposit"], related: ['Glossary'] },
+  4: { title: 'Auction day', time: 'On the day', desc: "Bid in the room or by phone. Set your top price beforehand so you don't get caught up in the moment, register to bid, and have your deposit ready to pay on the day. If the hammer falls on your bid, you've bought it.", who: ['Agent', 'Mortgage adviser'], todos: ["Set your top price", "Register to bid", "Have your deposit ready to pay"], related: ['Glossary'] },
+  5: { title: 'Unconditional on the day', time: 'Same day', desc: "There's no conditional period at auction. You sign the agreement straight after the auction and the deposit is usually paid on the day. Your solicitor takes it from there.", who: ['Solicitor', 'Agent'], todos: ["Sign the agreement", "Pay the deposit"], related: ['Deposit Sources'] },
+  6: { title: 'Finalise the loan', time: 'Before settlement', desc: "We finalise your loan structure and repayments, then you accept the bank's loan offer. It's the same as a negotiated sale, just without the conditional period first.", who: ['Mortgage adviser', 'Bank'], todos: ["Start your KiwiSaver withdrawal, if you're using it", "Choose your loan structure", "Accept the bank's loan offer"], related: ['Deposit Sources'] },
+};
+
+// Where each to-do can actually be done or read about. Paths inside the
+// Playbook start with /, articles are full site paths.
+const KIWISAVER_ARTICLE = '/articles/kiwisaver-first-home-withdrawal';
+export const JOURNEY_TODO_LINKS = {
+  "See what you could borrow": { label: 'Open the Borrow Checker', path: '/calculator' },
+  "Check your KiwiSaver balance and the date you joined": { label: 'How KiwiSaver works for a first home', href: KIWISAVER_ARTICLE },
+  "Work out where your deposit will come from": { label: 'See deposit sources', path: '/deposit-sources' },
+  "Talk to an adviser": { label: 'Get your plan', path: '/book-a-call' },
+  "Set your budget": { label: 'Open the Borrow Checker', path: '/calculator' },
+  "Ask the agent for the property documents": { label: 'LIMs and building reports explained', href: '/articles/lim-vs-building-report' },
+  "Set money aside for reports and legal fees": { label: 'See the costs', path: '/costs-of-buying' },
+  "Ask your solicitor about finance, building and LIM conditions": { label: 'How to make an offer', href: '/articles/how-to-make-an-offer-on-a-house' },
+  "Decide if KiwiSaver goes towards the deposit or settlement": { label: 'How to choose', href: KIWISAVER_ARTICLE },
+  "Start your KiwiSaver withdrawal, if you're using it": { label: 'What to do, and how long to allow', href: KIWISAVER_ARTICLE },
+  "Check you have cash for the deposit": { label: "Why KiwiSaver can't be used at auction", href: KIWISAVER_ARTICLE },
+  "Pay the deposit": { label: 'How the two deposits differ', path: '/deposit-sources#bank-vs-seller-deposit' },
+  "Book a loan review": { label: 'Get in touch', path: '/book-a-call' },
+};
+
+// "Where are you up to?" on the journey page: answer and the stage it opens
+export const JOURNEY_STARTING_POINTS = [
+  { label: 'Just looking, or saving a deposit', stage: 0 },
+  { label: 'Ready for pre-approval', stage: 1 },
+  { label: 'Looking at homes', stage: 2 },
+  { label: 'Found one I like', stage: 3 },
+  { label: 'My offer was accepted', stage: 5 },
+  { label: 'Waiting to settle', stage: 7 },
+];
+
+// The checklist was reworded in December 2026. Ticks are stored by wording, so
+// these carry anything people had already ticked over to the new wording.
+const RENAMED_TODOS = {
+  'Book a call with your adviser': 'Talk to an adviser',
+  'Gather payslips and bank statements': 'Gather your payslips and bank statements',
+  'Know where your deposit is coming from': 'Work out where your deposit will come from',
+  'Ask about the method of sale': 'Ask how the home is being sold',
+  'Check if the property is in a flood zone with the Auckland Flood Viewer': "Check the council's flood maps",
+  'Send documents to your solicitor': 'Send the documents to your solicitor',
+  'Check insurability': 'Check you can get insurance',
+  'Talk to your adviser about the property': 'Check the home fits your pre-approval',
+  'Solicitor reviews the agreement': 'Have your solicitor check the agreement',
+  'Add finance, building and LIM conditions': 'Ask your solicitor about finance, building and LIM conditions',
+  'Sign and negotiate': 'Sign your offer',
+  'Finance approved': "Get the bank's final approval",
+  'Building report reviewed': 'Read the building report',
+  'LIM reviewed': 'Go through the LIM with your solicitor',
+  'Insurance quote confirmed': 'Get an insurance quote',
+  'Pay the seller deposit': 'Pay the deposit',
+  'Finalise loan structure': 'Choose your loan structure',
+  'Sign loan documents': 'Sign your loan documents',
+  'Apply for KiwiSaver withdrawal': "Start your KiwiSaver withdrawal, if you're using it",
+  'Insurance in place from settlement': 'Have your house insurance start on settlement day',
+  'Pre-settlement inspection': 'Do your pre-settlement inspection',
+  'Check your first repayment date': 'Note your first repayment date',
+  'Book a review with your adviser': 'Book a loan review',
+  'Solicitor reviews auction documents': 'Have your solicitor check the auction documents',
+  'Confirm insurance': 'Check you can get insurance',
+  'Confirm finance for this property': "Get the bank's approval for this home",
+  'Bring the deposit arrangements': 'Have your deposit ready to pay',
+};
+
+// The oldest saves were stored by path, stage number and to-do number, so
+// they need the list exactly as it was then. Don't update these.
+const OLD_NEGOTIATION = [
+  ['Book a call with your adviser', 'Gather payslips and bank statements', 'Know where your deposit is coming from'],
+  ['Ask the agent for the property documents', 'Ask about the method of sale', 'Check if the property is in a flood zone with the Auckland Flood Viewer'],
+  ['Send documents to your solicitor', 'Check insurability', 'Talk to your adviser about the property'],
+  ['Solicitor reviews the agreement', 'Add finance, building and LIM conditions', 'Sign and negotiate'],
+  ['Finance approved', 'Building report reviewed', 'LIM reviewed', 'Insurance quote confirmed'],
+  ['Pay the seller deposit', 'Finalise loan structure', "Accept the bank's loan offer"],
+  ['Sign loan documents', 'Apply for KiwiSaver withdrawal', 'Insurance in place from settlement', 'Pre-settlement inspection'],
+  ['Set up power and internet', 'Check your first repayment date', 'Book a review with your adviser'],
+];
+const OLD_TODOS = {
+  negotiation: OLD_NEGOTIATION,
+  auction: [
+    OLD_NEGOTIATION[0], OLD_NEGOTIATION[1],
+    ['Solicitor reviews auction documents', 'Get your own building report', 'Confirm insurance', 'Confirm finance for this property'],
+    ['Set your top price', 'Register to bid', 'Bring the deposit arrangements'],
+    ['Pay the seller deposit', 'Sign the agreement'],
+    ['Finalise loan structure', "Accept the bank's loan offer"],
+    OLD_NEGOTIATION[6], OLD_NEGOTIATION[7],
+  ],
 };
 
 // Ticks are stored by to-do wording, so the same to-do (for example
-// "Book a call with your adviser") stays ticked when switching between the
+// "Talk to an adviser") stays ticked when switching between the
 // negotiation and auction paths. Older saves were stored per path and stage
 // number; normaliseJourneyProgress converts those.
 export function normaliseJourneyProgress(saved) {
@@ -226,9 +312,12 @@ export function normaliseJourneyProgress(saved) {
   for (const path of ['negotiation', 'auction']) {
     const old = saved[path];
     if (!old) continue;
-    journeyStagesForPath(path).forEach((stage, i) => {
-      stage.todos.forEach((todo, ti) => { if (old[i]?.[ti]) done[todo] = true; });
+    OLD_TODOS[path].forEach((todos, i) => {
+      todos.forEach((todo, ti) => { if (old[i]?.[ti]) done[todo] = true; });
     });
+  }
+  for (const [before, after] of Object.entries(RENAMED_TODOS)) {
+    if (done[before]) { delete done[before]; done[after] = true; }
   }
   return { done };
 }
@@ -250,12 +339,23 @@ export function journeyStagesForPath(path) {
 // variants use their short description instead, per the brief.
 export const JOURNEY_FULL_TEXT = [
   {
+    heading: 'Getting ready',
+    paragraphs: ["You don't need to be ready to buy to start here. These checks tell you how close you are, and what to work on next."],
+    list: [
+      "Run the Borrow Checker for an idea of what you could borrow. Rough numbers are fine.",
+      "If KiwiSaver is part of your deposit, log in to your provider's website. Check your balance, and that you've been a member for at least 3 years.",
+      "Add up everything that could go towards your deposit: KiwiSaver, savings and any help from family.",
+      "Write down your loans, Buy Now Pay Later accounts and credit card limits. Banks count the limit on a card, not only what you owe.",
+    ],
+  },
+  {
     heading: '1. Pre-approval',
     paragraphs: ["Pre-approval tells you how much you can borrow before you fall in love with a house. We look at your income, expenses, deposit and debts, then get a bank to approve you in principle."],
     list: [
       'Most pre-approvals last 3 to 6 months, depending on the bank.',
       'They usually come with conditions, such as a satisfactory valuation or insurance on the property.',
-      "Your deposit might come from savings, KiwiSaver, family help or a mix. Knowing exactly where it's coming from now saves stress later.",
+      "Using KiwiSaver? Ask your provider for an eligibility letter now. It confirms the exact amount you can withdraw, and lenders usually want to see it.",
+      "Choose a solicitor before you find a home, so they're ready when you need documents checked quickly.",
     ],
   },
   {
@@ -283,6 +383,7 @@ export const JOURNEY_FULL_TEXT = [
     paragraphs: ["Before you offer, get a feel for what you'd be buying. You don't need to be an expert, but you do need to know what to hand to the experts."],
     list: [
       'Send the documents to your solicitor for a quick look.',
+      "Tell your solicitor if you're using KiwiSaver before you sign anything, especially if it's going towards the deposit.",
       'Check the property is insurable. Some insurers restrict cover for flood prone or high hazard areas.',
       'Speak with your mortgage adviser about the property. They may have access to property information and can check it fits your approval.',
       'Sites like homes.co.nz and oneroof.co.nz are handy for a rough idea, but treat their estimates with a grain of salt. Agents can sometimes adjust listing information, which can inflate the estimated value.',
@@ -298,6 +399,7 @@ export const JOURNEY_FULL_TEXT = [
       'Have your solicitor review the agreement before you sign, especially for your first offer.',
       'Add conditions that protect you, such as finance, building inspection, LIM and solicitor\'s approval.',
       'Talk to your mortgage adviser before you offer. In most cases, the best approach is to make your conditions subject to 10 working days. Those days give everyone enough time to work through the conditional period properly.',
+      'Decide whether KiwiSaver goes towards the deposit or settlement. Settlement is easier on timing. For the deposit, your solicitor needs to add a clause before you sign.',
       'If an agent pushes for a quick signature, a short delay to get advice is normal and reasonable.',
     ],
     trailing: ['Once you and the seller have both signed, you have a conditional contract.'],
@@ -306,6 +408,7 @@ export const JOURNEY_FULL_TEXT = [
     heading: '5. The conditional period',
     paragraphs: ["This is when you work through each condition by the agreed date. It's usually the busiest stage."],
     list: [
+      'KiwiSaver: apply through your solicitor once your agreement is signed. Allow 10 to 15 working days for your provider to process it.',
       'Finance: we send the agreement to the bank and work through the approval conditions, which may include a registered valuation.',
       "Building report: an inspector checks the property and you decide if you're happy.",
       "LIM: the council report is ordered and reviewed, usually with your solicitor.",
@@ -328,7 +431,8 @@ export const JOURNEY_FULL_TEXT = [
     paragraphs: ['Settlement is the day money moves and the house becomes yours. Your solicitor does the heavy lifting.'],
     list: [
       'You sign the loan documents with your solicitor.',
-      'KiwiSaver withdrawals are applied for through your solicitor. Allow plenty of time, as providers need several working days to process.',
+      'If you applied for a KiwiSaver withdrawal, check with your solicitor that the money has arrived.',
+      'Changing jobs or taking on new debt before settlement can affect your loan, so talk to your adviser first.',
       'Insurance must be in place from settlement day, and the bank will want proof before releasing funds.',
       'You do a pre-settlement inspection, usually a day or two before, to check the property and chattels are as agreed.',
       'On the day, the bank sends funds to your solicitor, who pays the seller and registers the change of ownership.',
@@ -348,17 +452,18 @@ export const JOURNEY_FULL_TEXT = [
 // Auction versions of the stages that differ. Stages not listed here use
 // the negotiation text above.
 export const JOURNEY_FULL_TEXT_AUCTION = {
-  2: {
+  3: {
     paragraphs: ['A winning bid at auction is unconditional, so all your checks happen before auction day.'],
     list: [
       'Send the auction documents to your solicitor to review.',
       "Get your own building report. You can't make your bid subject to one.",
       'Check the property can be insured, as some insurers limit cover in flood prone areas.',
       'Let your adviser know early. The bank may want a valuation before it will confirm finance for this property.',
+      "Check you have cash for the deposit. It's due on auction day, so KiwiSaver can only go towards settlement.",
     ],
     floodViewerLink: true,
   },
-  3: {
+  4: {
     paragraphs: ['Bid in the room or by phone. If the hammer falls on your bid, you\'ve bought it.'],
     list: [
       "Set your top price beforehand so you don't get caught up in the moment.",
@@ -366,7 +471,7 @@ export const JOURNEY_FULL_TEXT_AUCTION = {
       'Have your deposit ready to pay on the day, often 10% of the price.',
     ],
   },
-  4: {
+  5: {
     paragraphs: ["There's no conditional period at auction. The deal is locked in on the day."],
     list: [
       'You sign the agreement straight after the auction.',
@@ -375,9 +480,10 @@ export const JOURNEY_FULL_TEXT_AUCTION = {
     ],
     depositSourcesLink: true,
   },
-  5: {
+  6: {
     paragraphs: ["Before settlement we finalise your loan, the same as for a negotiated sale."],
     list: [
+      'Using KiwiSaver? Apply through your solicitor straight away. Allow 10 to 15 working days for your provider to process it.',
       'We finalise your loan structure and repayments together.',
       "You accept the bank's formal loan offer.",
     ],
