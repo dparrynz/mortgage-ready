@@ -328,14 +328,14 @@ const C = {
   bg: 'linear-gradient(180deg, #EAF3FD 0%, #F3F7FD 30%, #F7F9FD 60%, #FFFFFF 100%)',
   headerBg: 'linear-gradient(135deg, #DCEAFF 0%, #EAF2FF 100%)',
   cardBg: 'white',
-  accent: '#2F6FED',
+  accent: '#1464C0',
   accentLight: 'linear-gradient(135deg, #EAF1FE 0%, #F3F7FF 100%)',
   inputBg: '#F2F6FD',
   textPrimary: '#152238',
   textSecondary: '#5C6B85',
-  textMuted: '#8494AC',
+  textMuted: '#5F6F89',
   borderLight: '#E2EAF7',
-  purple: '#2F6FED',
+  purple: '#1464C0',
   green: '#2E7D60',
   greenBg: 'linear-gradient(135deg, #C5EEDD 0%, #D5F2E6 100%)',
   greenBorder: '#7CC9A9',
@@ -359,7 +359,7 @@ const card = {
   background: C.cardBg,
   borderRadius: '24px',
   padding: '2rem',
-  boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
+  boxShadow: '0 2px 14px rgba(15,30,58,0.07)',
   marginBottom: '1.5rem',
 };
 
@@ -527,7 +527,7 @@ const SegmentedToggle = ({ options, value, onChange }) => (
 
 const Disclaimer = () => (
   <div style={{ background: C.inputBg, borderRadius: '12px', padding: '1rem', border: `1px solid ${C.borderLight}`, marginTop: '1.5rem' }}>
-    <p style={{ fontSize: '12px', color: C.textSecondary, margin: 0, lineHeight: 1.6 }}>
+    <p style={{ fontSize: '14px', color: C.textSecondary, margin: 0, lineHeight: 1.6 }}>
       <strong>Disclaimer:</strong> This calculator is a guide only. It does not provide financial advice and does not consider your full financial situation. Results are based on the assumptions provided and may differ from actual outcomes. Please consult a professional before making any decisions.
     </p>
   </div>

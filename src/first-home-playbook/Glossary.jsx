@@ -29,23 +29,25 @@ export default function Glossary({ onExit, onBackToHub, onNavigate, hash }) {
       <PlaybookHeader title="Jargon Glossary" onExit={onExit} onBackToHub={onBackToHub} />
       <PlaybookCard>
 
+        <label htmlFor="glossary-search" style={{ display: 'block', fontSize: '17px', fontWeight: 600, color: C.navy, marginBottom: '0.5rem' }}>Search for a term</label>
         <input
-          type="text"
+          id="glossary-search"
+          type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search a term..."
-          style={{ width: '100%', boxSizing: 'border-box', background: C.inputBg, border: 'none', borderRadius: '12px', padding: '0.875rem 1.125rem', fontSize: '15px', color: C.textPrimary, outline: 'none', marginBottom: '1.5rem' }}
+          placeholder="e.g. LIM"
+          style={{ width: '100%', boxSizing: 'border-box', background: C.inputBg, border: '1px solid #C9D6EA', borderRadius: '10px', padding: '0.9rem 1.1rem', fontSize: '17px', color: C.textPrimary, marginBottom: '2rem' }}
         />
 
-        {groups.length === 0 && <p style={{ fontSize: '14px', color: C.textMuted }}>No terms match "{query}".</p>}
+        {groups.length === 0 && <p style={{ fontSize: '17px', color: C.textSecondary }}>No terms match "{query}". Try a shorter word.</p>}
 
         {groups.map((g) => (
-          <div key={g.heading} style={{ marginBottom: '1.75rem' }}>
-            <h2 style={{ fontSize: '13px', fontWeight: '700', letterSpacing: '0.02em', textTransform: 'uppercase', color: C.textMuted, margin: '0 0 0.5rem' }}>{g.heading}</h2>
+          <div key={g.heading} style={{ marginBottom: '2.5rem' }}>
+            <h2 style={{ fontFamily: C.headingFont, fontSize: '28px', lineHeight: 1.15, fontWeight: 700, color: C.navy, margin: '0 0 0.5rem' }}>{g.heading}</h2>
             {g.terms.map((t) => (
-              <div key={t.anchor} id={t.anchor} style={{ borderBottom: `1px solid ${C.borderLight}`, padding: '0.9rem 0', scrollMarginTop: '1.5rem' }}>
-                <p style={{ fontSize: '15px', fontWeight: '600', color: C.textPrimary, margin: '0 0 0.3rem' }}>{t.term}</p>
-                <p style={{ fontSize: '14px', color: C.textSecondary, lineHeight: 1.6, margin: 0 }}>
+              <div key={t.anchor} id={t.anchor} style={{ borderBottom: `1px solid ${C.borderLight}`, padding: '0.9rem 0', scrollMarginTop: '90px' }}>
+                <p style={{ fontSize: '18px', fontWeight: '600', color: C.navy, margin: '0 0 0.3rem' }}>{t.term}</p>
+                <p style={{ fontSize: '16px', color: C.textSecondary, lineHeight: 1.6, maxWidth: '44rem', margin: 0 }}>
                   {t.body}
                   {t.readMore && (
                     <>
@@ -57,9 +59,9 @@ export default function Glossary({ onExit, onBackToHub, onNavigate, hash }) {
                           e.preventDefault();
                           onNavigate('/deposit-sources#bank-vs-seller-deposit');
                         }}
-                        style={{ color: C.accent, textDecoration: 'underline', textDecorationStyle: 'dotted', textUnderlineOffset: '3px' }}
+                        style={{ color: C.accent, textDecoration: 'underline', textUnderlineOffset: '3px' }}
                       >
-                        Read more in Deposit Sources
+                        Read more in deposit sources
                       </a>
                     </>
                   )}

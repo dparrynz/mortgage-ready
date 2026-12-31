@@ -45,7 +45,7 @@ export default function PageHero({ hero, go }) {
   const isMobile = useWindowWidth() < 768;
   if (!hero) return null;
   return (
-    <section style={{ background: `linear-gradient(180deg, ${C.sky} 0%, #2E86E6 55%, #CFE4FB 100%)`, color: '#FFFFFF', padding: isMobile ? '22px 20px 84px' : '36px 24px 104px' }}>
+    <section style={{ background: C.sky, color: '#FFFFFF', padding: isMobile ? '22px 20px 84px' : '36px 24px 104px' }}>
       <div style={{ maxWidth: '1068px', margin: '0 auto' }}>
         <nav aria-label="Breadcrumb" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem', fontSize: '14px', marginBottom: isMobile ? '14px' : '18px' }}>
           {hero.crumbs.map((c) => (

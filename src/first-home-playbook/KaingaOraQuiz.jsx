@@ -69,25 +69,25 @@ export default function KaingaOraQuiz({ onExit, onBackToHub, onNavigate }) {
 
   const OUTCOMES = {
     eligible: {
-      art: 'house', badge: 'Looks eligible',
+      art: 'house', badge: 'Looking good',
       title: 'You may be eligible for the First Home Loan.',
       body: 'That means you could buy with a 5% deposit. The lender makes the final call, so it\'s worth confirming properly.',
       primary: { ...book, heading: 'Confirm it properly', text: "We'll check the details and line up a lender that offers the First Home Loan." },
-      secondary: { label: 'How the First Home Loan works →', onClick: nav('/kainga-ora') },
+      secondary: { label: 'How the First Home Loan works', onClick: nav('/kainga-ora') },
     },
     borderline: {
       art: 'scales', badge: 'Worth a chat',
       title: "You're close, with a detail or two to check.",
       body: "Nothing here rules you out. The points marked below just need a proper look.",
       primary: { ...book, heading: "Let's look at the details", text: 'A quick call can tell you where you stand and what to sort first.' },
-      secondary: { label: 'Where your deposit could come from →', onClick: nav('/deposit-sources') },
+      secondary: { label: 'Where your deposit could come from', onClick: nav('/deposit-sources') },
     },
     'not-eligible': {
       art: 'signpost', badge: 'Other paths',
       title: "The First Home Loan probably isn't the one for you right now.",
-      body: "That doesn't mean you can't buy. There are other ways in, like family help or other low deposit lending.",
+      body: "That doesn't mean you can't buy. There are other ways in, like family help, or a bank that will lend with a 10% deposit.",
       primary: { ...book, heading: "Let's find your way in", text: "We'll look at the options that do fit your situation." },
-      secondary: { label: 'Where your deposit could come from →', onClick: nav('/deposit-sources') },
+      secondary: { label: 'Where your deposit could come from', onClick: nav('/deposit-sources') },
     },
   };
   const outcome = result ? OUTCOMES[result] : null;
@@ -130,7 +130,7 @@ export default function KaingaOraQuiz({ onExit, onBackToHub, onNavigate }) {
         {outcome && (
           <ResultCard isMobile={isMobile} art={outcome.art} badge={outcome.badge} title={outcome.title} body={outcome.body} primary={outcome.primary} secondary={outcome.secondary} onRetake={retake}>
             <div style={{ marginBottom: '1.25rem' }}>
-              <p style={{ fontSize: '12px', fontWeight: 700, color: C.textSecondary, textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 0.6rem' }}>Your answers at a glance</p>
+              <h3 style={{ fontSize: '19px', fontWeight: 600, color: C.navy, margin: '0 0 0.75rem' }}>Your answers at a glance</h3>
               <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(250px, 1fr))', gap: '0.6rem' }}>
                 {checks.map((c) => {
                   const s = STATUS[c.status];
@@ -139,8 +139,8 @@ export default function KaingaOraQuiz({ onExit, onBackToHub, onNavigate }) {
                       <span style={{ width: '30px', height: '30px', borderRadius: '50%', background: s.bg, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={s.colour} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{s.icon}</svg>
                       </span>
-                      <span style={{ fontSize: '14px', color: C.navy, flex: 1 }}>{c.label}</span>
-                      <span style={{ fontSize: '12px', fontWeight: 700, color: s.colour }}>{s.word}</span>
+                      <span style={{ fontSize: '16px', color: C.navy, flex: 1 }}>{c.label}</span>
+                      <span style={{ fontSize: '15px', fontWeight: 600, color: s.colour }}>{s.word}</span>
                     </div>
                   );
                 })}
