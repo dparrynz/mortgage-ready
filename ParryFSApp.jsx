@@ -3757,8 +3757,8 @@ function CostToWait() {
                     <tr style={{ background: C.inputBg }}>
                       <th style={{ padding: cell, textAlign: 'left', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>Period</th>
                       <th style={{ padding: cell, textAlign: 'right', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>{isMobile ? 'Current' : 'Current Rate'}</th>
-                      <th style={{ padding: cell, textAlign: 'right', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>{isMobile ? 'Proposed' : 'Proposed Rate'}</th>
-                      <th style={{ padding: cell, textAlign: 'right', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>Difference</th>
+                      <th style={{ padding: cell, textAlign: 'right', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>{isMobile ? 'New' : 'Proposed Rate'}</th>
+                      <th style={{ padding: cell, textAlign: 'right', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>{isMobile ? 'Change' : 'Difference'}</th>
                       {!isMobile && days > 0 && <th style={{ padding: cell, textAlign: 'right', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>Cost to Date</th>}
                     </tr>
                   </thead>
