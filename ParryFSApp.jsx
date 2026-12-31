@@ -374,6 +374,7 @@ const inputWrap = {
 
 const inputStyle = {
   flex: 1,
+  minWidth: 0, // lets the box shrink on small screens instead of pushing the page wide
   border: 'none',
   background: 'transparent',
   fontSize: '18px',
@@ -448,8 +449,9 @@ const calcPMT = (principal, annualRate, years, periodsPerYear = 12) => {
 };
 
 const fmtYrsMonths = (totalMonths) => {
-  const y = Math.floor(totalMonths / 12);
-  const m = Math.round(totalMonths % 12);
+  const total = Math.round(totalMonths); // round first, so it never reads "24 yrs 12 mos"
+  const y = Math.floor(total / 12);
+  const m = total % 12;
   if (!y && !m) return '0 months';
   if (!y) return `${m} month${m !== 1 ? 's' : ''}`;
   if (!m) return `${y} year${y !== 1 ? 's' : ''}`;
@@ -3060,7 +3062,7 @@ function LoanRepayment() {
     <div>
       <div style={{ ...card, padding: '1.25rem 1.5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 12px' }}>
             <label style={{ fontSize: '14px', fontWeight: '500', color: C.textPrimary, whiteSpace: 'nowrap' }}>Repayment frequency</label>
             <select value={freq} onChange={e => setFreq(e.target.value)} style={{ background: 'rgba(255,255,255,0.8)', border: 'none', padding: '0.625rem 1rem', borderRadius: '10px', fontSize: '15px', fontWeight: '500', color: C.textPrimary, cursor: 'pointer', outline: 'none' }}>
               <option value="monthly">Monthly</option>
@@ -3115,7 +3117,7 @@ function LoanRepayment() {
               </div>
             </div>
             {/* Loan type */}
-            <div style={{ width: '160px', flexShrink: 0 }}>
+            <div style={{ width: '205px', flexShrink: 0 }}>
               <label style={{ ...labelStyle, marginBottom: '0.5rem' }}>Loan type</label>
               <select value={loan.interestOnly ? 'io' : 'pi'} onChange={e => updateLoan(loan.id, 'interestOnly', e.target.value === 'io')} style={{ ...selectStyle, padding: '0.75rem 0.875rem', fontSize: '14px' }}>
                 <option value="pi">Principal & Interest</option>
@@ -3138,7 +3140,7 @@ function LoanRepayment() {
 
       <div style={{ ...card, background: C.accentLight }}>
         <h3 style={{ fontSize: '18px', fontWeight: '500', margin: '0 0 1.5rem', color: C.textPrimary }}>Summary</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem', textAlign: 'center' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '1.25rem', textAlign: 'center' }}>
           {[
             { label: 'Total loan amount', value: `$${fmtNZD(totalBalance)}` },
             { label: 'Weighted average rate', value: `${wtdRate.toFixed(2)}%` },
@@ -3191,7 +3193,7 @@ function LoanRepayment() {
 // Whole number / decimal input that lets the box be empty while typing, and
 // only passes a clamped number up once the value is valid. (The old version
 // put "1" back the moment the box was cleared, so typing 25 gave 125 years.)
-const BoundedNumberField = ({ label, value, onChange, min, max, step = 1, decimals = false, suffix, hint }) => {
+const BoundedNumberField = ({ label, value, onChange, min, max, step = 1, decimals = false, suffix, hint, ariaLabel }) => {
   const [text, setText] = useState(String(value));
   useEffect(() => { if (Number(text) !== value) setText(String(value)); }, [value]);
   const clamp = (n) => Math.min(max, Math.max(min, n));
@@ -3209,9 +3211,9 @@ const BoundedNumberField = ({ label, value, onChange, min, max, step = 1, decima
   };
   return (
     <div style={{ marginBottom: '1.5rem' }}>
-      <label style={labelStyle}>{label}</label>
+      {label && <label style={labelStyle}>{label}</label>}
       <div style={inputWrap}>
-        <input type="number" inputMode={decimals ? 'decimal' : 'numeric'} min={min} max={max} step={step}
+        <input type="number" aria-label={ariaLabel || label} inputMode={decimals ? 'decimal' : 'numeric'} min={min} max={max} step={step}
           value={text} onChange={handle} onBlur={blur} style={{ ...inputStyle, minWidth: 0 }} />
         {suffix && <span style={{ fontSize: '16px', color: C.textSecondary, fontWeight: '500', flexShrink: 0 }}>{suffix}</span>}
       </div>
@@ -3269,7 +3271,7 @@ const toChartPoints = (loanAmount, withExtra, base) => {
   const out = [];
   for (let y = 0; y <= base.yearly.length; y++) {
     const w = y === 0 ? loanAmount : withExtra.yearly[y - 1] ? withExtra.yearly[y - 1].balance : null;
-    out.push({ year: y, withExtra: w, original: y === 0 ? loanAmount : base.yearly[y - 1].balance });
+    out.push({ year: Math.min(y, base.periods / base.ppy), withExtra: w, original: y === 0 ? loanAmount : base.yearly[y - 1].balance });
   }
   return out;
 };
@@ -3280,6 +3282,7 @@ function QuickRepay() {
   const [loanAmount, setLoanAmount] = useState(500000);
   const [rate, setRate] = useState(5.75);
   const [years, setYears] = useState(30);
+  const [months, setMonths] = useState(0);
   const [freq, setFreq] = useState('Fortnightly');
   const [extraAmt, setExtraAmt] = useState(100);
   const [extraAfter, setExtraAfter] = useState(0);
@@ -3288,7 +3291,7 @@ function QuickRepay() {
   const [showSchedule, setShowSchedule] = useState(false);
 
   const inputs = useDebounced({
-    loanAmount: Math.min(loanAmount, QR_MAX_LOAN), rate: Math.min(rate, QR_MAX_RATE), years, freq,
+    loanAmount: Math.min(loanAmount, QR_MAX_LOAN), rate: Math.min(rate, QR_MAX_RATE), years: years + months / 12, freq,
     extraAmt, extraAfter, lumpSum, lumpAfter,
   });
 
@@ -3304,11 +3307,11 @@ function QuickRepay() {
     };
   }, [inputs]);
 
-  const reset = () => { setLoanAmount(500000); setRate(5.75); setYears(30); setFreq('Fortnightly'); setExtraAmt(100); setExtraAfter(0); setLumpSum(0); setLumpAfter(0); };
+  const reset = () => { setLoanAmount(500000); setRate(5.75); setYears(30); setMonths(0); setFreq('Fortnightly'); setExtraAmt(100); setExtraAfter(0); setLumpSum(0); setLumpAfter(0); };
   const freqWord = { Monthly: 'month', Fortnightly: 'fortnight', Weekly: 'week' }[freq];
   const hasExtras = extraAmt > 0 || lumpSum > 0;
   const saving = results && results.interestSaved > 0.5;
-  const grid = { display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', columnGap: '1.5rem' };
+  const grid = { display: 'grid', gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : 'repeat(3, minmax(0, 1fr))', columnGap: '1.5rem' };
   const sectionTitle = { fontSize: '16px', fontWeight: '500', margin: '0 0 1rem', color: C.textPrimary };
 
   return (
@@ -3318,7 +3321,13 @@ function QuickRepay() {
         <div style={grid}>
           <MoneyField label="Loan amount" value={loanAmount} onChange={v => setLoanAmount(Math.min(v, QR_MAX_LOAN))} placeholder="500,000" />
           <RateField label="Interest rate" value={rate} onChange={v => setRate(Math.min(v, QR_MAX_RATE))} placeholder="5.75" />
-          <BoundedNumberField label="Loan term" value={years} onChange={setYears} min={1} max={40} suffix="years" />
+          <div>
+            <label style={labelStyle}>Loan term</label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+              <BoundedNumberField ariaLabel="Loan term, years" value={years} onChange={v => { setYears(v); if (v === 40) setMonths(0); }} min={0} max={40} hint="Years" />
+              <BoundedNumberField ariaLabel="Loan term, months" value={months} onChange={setMonths} min={0} max={years === 40 ? 0 : 11} hint="Months" />
+            </div>
+          </div>
         </div>
         <div style={{ marginBottom: '1.5rem' }}>
           <label style={labelStyle}>Repayment frequency</label>
@@ -3334,7 +3343,7 @@ function QuickRepay() {
           <MoneyField label="One off lump sum" value={lumpSum} onChange={setLumpSum} placeholder="0" />
           <BoundedNumberField label="Paid after" value={lumpAfter} onChange={setLumpAfter} min={0} max={40} step={0.5} decimals suffix="years" hint="0 means now" />
         </div>
-        <button onClick={reset} style={{ ...secondaryBtn, width: isMobile ? '100%' : 'auto', background: '#FFF0F0', color: C.red }}>Reset</button>
+        <button onClick={reset} style={{ ...secondaryBtn, width: isMobile ? '100%' : 'auto', border: `1px solid ${C.borderLight}` }}>Reset</button>
       </div>
 
       {!results && (
@@ -3358,7 +3367,7 @@ function QuickRepay() {
             )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(auto-fit, minmax(130px, 1fr))' : 'repeat(4, minmax(0, 1fr))', gap: isMobile ? '0.75rem' : '1rem', marginBottom: '1.5rem' }}>
             <StatCard label={`Regular repayment`} value={`$${fmtNZD(results.base.pmt)}`} sub={`per ${freqWord}`} />
             <StatCard label="With extra" value={`$${fmtNZD(results.base.pmt + (extraAmt || 0))}`} sub={`per ${freqWord}`} />
             <StatCard label="Paid off in" value={fmtYrsMonths(results.withExtra.periods / results.withExtra.ppy * 12)} sub={`instead of ${fmtYrsMonths(results.base.periods / results.base.ppy * 12)}`} />
@@ -3368,7 +3377,7 @@ function QuickRepay() {
           <div style={card}>
             <h3 style={sectionTitle}>Loan balance over time</h3>
             <Suspense fallback={<div style={{ height: isMobile ? 220 : 280 }} />}>
-              <BalanceChart data={results.chart} height={isMobile ? 220 : 280} colors={{ original: C.orange, withExtra: C.accent }} fmtNZD={fmtNZD} />
+              <BalanceChart data={results.chart} height={isMobile ? 220 : 280} colors={{ original: '#B45309', withExtra: C.accent }} fmtNZD={fmtNZD} />
             </Suspense>
           </div>
 
@@ -3418,11 +3427,11 @@ const MCTextField = ({ label, value, onChange, placeholder }) => (
 
 const MCNumField = ({ label, value, onChange, placeholder, suffix }) => (
   <div>
-    <label style={{ fontSize: '12px', fontWeight: '500', color: C.textSecondary, display: 'block', marginBottom: '0.375rem' }}>{label}</label>
+    <label style={{ fontSize: '15px', fontWeight: '500', color: C.textSecondary, display: 'block', marginBottom: '0.375rem' }}>{label}</label>
     <div style={{ display: 'flex', alignItems: 'center', background: C.inputBg, borderRadius: '8px', overflow: 'hidden' }}>
       <input type="number" inputMode="decimal" step="0.01" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-        style={{ flex: 1, border: 'none', background: 'transparent', padding: '0.625rem 0.875rem', fontSize: '14px', color: C.textPrimary, outline: 'none', boxSizing: 'border-box' }} />
-      {suffix && <span style={{ padding: '0 0.75rem', fontSize: '14px', color: C.textSecondary, flexShrink: 0 }}>{suffix}</span>}
+        style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', padding: '0.625rem 0.875rem', fontSize: '16px', color: C.textPrimary, outline: 'none', boxSizing: 'border-box' }} />
+      {suffix && <span style={{ padding: '0 0.75rem', fontSize: '16px', color: C.textSecondary, flexShrink: 0 }}>{suffix}</span>}
     </div>
   </div>
 );
@@ -3452,9 +3461,9 @@ const MCCurrencyField = ({ label, value, onChange, placeholder }) => {
 
   return (
     <div>
-      <label style={{ fontSize: '12px', fontWeight: '500', color: C.textSecondary, display: 'block', marginBottom: '0.375rem' }}>{label}</label>
+      <label style={{ fontSize: '15px', fontWeight: '500', color: C.textSecondary, display: 'block', marginBottom: '0.375rem' }}>{label}</label>
       <div style={{ display: 'flex', alignItems: 'center', background: C.inputBg, borderRadius: '8px', padding: '0.625rem 0.875rem', gap: '4px' }}>
-        <span style={{ fontSize: '14px', color: C.textSecondary, flexShrink: 0 }}>$</span>
+        <span style={{ fontSize: '16px', color: C.textSecondary, flexShrink: 0 }}>$</span>
         <input
           type="text"
           inputMode="numeric"
@@ -3463,7 +3472,7 @@ const MCCurrencyField = ({ label, value, onChange, placeholder }) => {
           onBlur={handleBlur}
           onFocus={handleFocus}
           placeholder={placeholder}
-          style={{ flex: 1, border: 'none', background: 'transparent', fontSize: '14px', color: C.textPrimary, outline: 'none' }}
+          style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', fontSize: '16px', color: C.textPrimary, outline: 'none' }}
         />
       </div>
     </div>
@@ -3507,7 +3516,7 @@ function MortgageComparison() {
 
   const reset = () => { setLoans([initLoan(), initLoan(), initLoan(), initLoan()]); setResults([]); };
 
-  const inputStyle2 = { width: '100%', background: C.inputBg, border: 'none', padding: '0.625rem 0.875rem', borderRadius: '8px', fontSize: '14px', color: C.textPrimary, outline: 'none', boxSizing: 'border-box' };
+  const inputStyle2 = { width: '100%', background: C.inputBg, border: 'none', padding: '0.625rem 0.875rem', borderRadius: '8px', fontSize: '16px', color: C.textPrimary, outline: 'none', boxSizing: 'border-box' };
 
   return (
     <div>
@@ -3521,8 +3530,8 @@ function MortgageComparison() {
               <MCNumField label="Current interest rate" value={l.rate} onChange={v => update(i, 'rate', v)} placeholder="5.99" suffix="%" />
               <MCCurrencyField label="Current repayment ($)" value={l.curRepayment} onChange={v => update(i, 'curRepayment', v)} placeholder="0" />
               <div>
-                <label style={{ fontSize: '12px', fontWeight: '500', color: C.textSecondary, display: 'block', marginBottom: '0.375rem' }}>Frequency</label>
-                <select value={l.curFreq} onChange={e => update(i, 'curFreq', e.target.value)} style={{ ...selectStyle, padding: '0.625rem 0.875rem', fontSize: '14px' }}>
+                <label style={{ fontSize: '15px', fontWeight: '500', color: C.textSecondary, display: 'block', marginBottom: '0.375rem' }}>Frequency</label>
+                <select value={l.curFreq} onChange={e => update(i, 'curFreq', e.target.value)} style={{ ...selectStyle, padding: '0.625rem 0.875rem', fontSize: '16px' }}>
                   {['Monthly', 'Fortnightly', 'Weekly'].map(f => <option key={f}>{f}</option>)}
                 </select>
               </div>
@@ -3531,14 +3540,14 @@ function MortgageComparison() {
               </div>
               <MCCurrencyField label="New repayment ($)" value={l.newRepayment} onChange={v => update(i, 'newRepayment', v)} placeholder="Optional" />
               <div>
-                <label style={{ fontSize: '12px', fontWeight: '500', color: C.textSecondary, display: 'block', marginBottom: '0.375rem' }}>New frequency</label>
-                <select value={l.newFreq} onChange={e => update(i, 'newFreq', e.target.value)} style={{ ...selectStyle, padding: '0.625rem 0.875rem', fontSize: '14px' }}>
+                <label style={{ fontSize: '15px', fontWeight: '500', color: C.textSecondary, display: 'block', marginBottom: '0.375rem' }}>New frequency</label>
+                <select value={l.newFreq} onChange={e => update(i, 'newFreq', e.target.value)} style={{ ...selectStyle, padding: '0.625rem 0.875rem', fontSize: '16px' }}>
                   {['Monthly', 'Fortnightly', 'Weekly'].map(f => <option key={f}>{f}</option>)}
                 </select>
               </div>
               {results[i] && (
                 <div style={{ background: C.accentLight, borderRadius: '10px', padding: '1rem', marginTop: '0.5rem' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', fontSize: '13px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', fontSize: '15px' }}>
                     <div><p style={{ color: C.textSecondary, margin: '0 0 0.25rem' }}>Current term</p><p style={{ fontWeight: '500', margin: 0 }}>{results[i].curTerm}</p></div>
                     <div><p style={{ color: C.textSecondary, margin: '0 0 0.25rem' }}>New term</p><p style={{ fontWeight: '500', margin: 0 }}>{results[i].newTerm}</p></div>
                     {results[i].saved > 0 && <div style={{ gridColumn: '1/-1' }}><p style={{ color: C.textSecondary, margin: '0 0 0.25rem' }}>Time saved</p><p style={{ fontWeight: '500', margin: 0, color: C.green }}>{fmtYrsMonths(results[i].saved)}</p></div>}
@@ -3553,7 +3562,7 @@ function MortgageComparison() {
 
       <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem' }}>
         <button onClick={calc} style={{ ...primaryBtn, flex: 1 }}>Calculate Comparison</button>
-        <button onClick={reset} style={{ ...secondaryBtn, flex: 1, background: '#FFF0F0', color: C.red }}>Reset All</button>
+        <button onClick={reset} style={{ ...secondaryBtn, flex: 1, border: `1px solid ${C.borderLight}` }}>Reset All</button>
       </div>
       <Disclaimer />
     </div>
@@ -3628,7 +3637,7 @@ function BreakEven() {
   return (
     <div>
       <div style={card}>
-        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', columnGap: '1.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : 'repeat(3, minmax(0, 1fr))', columnGap: '1.5rem' }}>
           <MoneyField label="Loan balance" value={balance} onChange={setBalance} />
           <RateField label="Current fixed rate (%)" value={curRate} onChange={setCurRate} />
           <MoneyField label="Break fee" value={breakFee} onChange={setBreakFee} />
@@ -3653,13 +3662,13 @@ function BreakEven() {
       {result && (
         <div style={{ ...card, background: result.delta > 0 ? C.greenBg : C.redBg, border: `2px solid ${result.delta > 0 ? C.greenBorder : C.redBorder}` }}>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '48px', marginBottom: '1rem' }}>{result.delta > 0 ? '✅' : '❌'}</div>
+            <i className={`ti ${result.delta > 0 ? 'ti-circle-check' : 'ti-alert-circle'}`} aria-hidden="true" style={{ display: 'block', fontSize: '44px', color: result.delta > 0 ? C.green : C.red, marginBottom: '0.75rem' }} />
             <h3 style={{ fontSize: '20px', fontWeight: '500', margin: '0 0 1rem', color: C.textPrimary }}>
               {result.delta > 0
                 ? `Breaking and refixing could save approximately $${fmtNZD(Math.abs(result.delta))} over the next ${result.window} months.`
                 : `Breaking now may cost approximately $${fmtNZD(Math.abs(result.delta))} more over the next ${result.window} months.`}
             </h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '1.5rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginTop: '1.5rem' }}>
               <div style={{ background: 'rgba(255,255,255,0.6)', borderRadius: '12px', padding: '1.25rem' }}>
                 <p style={{ fontSize: '14px', color: C.textSecondary, margin: '0 0 0.5rem', fontWeight: '500' }}>Stay scenario</p>
                 <p style={{ fontSize: '13px', color: '#4a4a68', margin: 0 }}>Interest: ${fmtNZD(result.stayInt)}</p>
@@ -3684,6 +3693,9 @@ function BreakEven() {
 function CostToWait() {
   const [loans, setLoans] = useState([{ id: '1', name: '', balance: 0, curRate: 0, newRate: 0 }]);
   const [compareDate, setCompareDate] = useState('');
+  const isMobile = useWindowWidth() < 768;
+  // Tighter on phones so the Difference column is always in view
+  const cell = isMobile ? '0.75rem 0.2rem' : '0.75rem 1rem';
 
   const addLoan = () => setLoans([...loans, { id: Date.now().toString(), name: '', balance: 0, curRate: 0, newRate: 0 }]);
   const removeLoan = (id) => loans.length > 1 && setLoans(loans.filter(l => l.id !== id));
@@ -3715,6 +3727,9 @@ function CostToWait() {
   const days = getDays();
   const fmt = (v) => `$${Math.abs(v).toLocaleString('en-NZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+  // Whole dollars for amounts over $1,000 in the phone table, so all four columns fit
+  const fmtCell = (v) => isMobile && Math.abs(v) >= 1000 ? `$${Math.round(Math.abs(v)).toLocaleString('en-NZ')}` : fmt(v);
+
   return (
     <div>
       <div style={card}>
@@ -3745,14 +3760,14 @@ function CostToWait() {
             </div>
             {m && (
               <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: isMobile ? '12.5px' : '14px' }}>
                   <thead>
                     <tr style={{ background: C.inputBg }}>
-                      <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>Period</th>
-                      <th style={{ padding: '0.75rem 1rem', textAlign: 'right', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>Current Rate</th>
-                      <th style={{ padding: '0.75rem 1rem', textAlign: 'right', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>Proposed Rate</th>
-                      <th style={{ padding: '0.75rem 1rem', textAlign: 'right', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>Difference</th>
-                      {days > 0 && <th style={{ padding: '0.75rem 1rem', textAlign: 'right', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>Cost to Date</th>}
+                      <th style={{ padding: cell, textAlign: 'left', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>Period</th>
+                      <th style={{ padding: cell, textAlign: 'right', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>{isMobile ? 'Current' : 'Current Rate'}</th>
+                      <th style={{ padding: cell, textAlign: 'right', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>{isMobile ? 'New' : 'Proposed Rate'}</th>
+                      <th style={{ padding: cell, textAlign: 'right', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>{isMobile ? 'Change' : 'Difference'}</th>
+                      {!isMobile && days > 0 && <th style={{ padding: cell, textAlign: 'right', fontWeight: '500', color: C.textSecondary, borderBottom: `1px solid ${C.borderLight}` }}>Cost to Date</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -3762,15 +3777,20 @@ function CostToWait() {
                       { label: 'Annual', data: m.annual, costToDate: null },
                     ].map((row, i) => (
                       <tr key={i} style={{ borderBottom: `1px solid ${C.borderLight}` }}>
-                        <td style={{ padding: '0.75rem 1rem' }}>{row.label}</td>
-                        <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>{fmt(row.data.cur)}</td>
-                        <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>{fmt(row.data.new)}</td>
-                        <td style={{ padding: '0.75rem 1rem', textAlign: 'right', color: row.data.diff > 0 ? C.red : C.green, fontWeight: '500' }}>{row.data.diff > 0 ? '+' : '-'}{fmt(row.data.diff)}</td>
-                        {days > 0 && <td style={{ padding: '0.75rem 1rem', textAlign: 'right', fontWeight: '500', color: row.costToDate ? (row.costToDate > 0 ? C.red : C.green) : C.textSecondary }}>{row.costToDate != null ? (row.costToDate > 0 ? '+' : '-') + fmt(row.costToDate) : '—'}</td>}
+                        <td style={{ padding: cell }}>{row.label}</td>
+                        <td style={{ padding: cell, textAlign: 'right' }}>{fmtCell(row.data.cur)}</td>
+                        <td style={{ padding: cell, textAlign: 'right' }}>{fmtCell(row.data.new)}</td>
+                        <td style={{ padding: cell, textAlign: 'right', color: row.data.diff > 0 ? C.red : C.green, fontWeight: '500' }}>{row.data.diff > 0 ? '+' : '-'}{fmtCell(row.data.diff)}</td>
+                        {!isMobile && days > 0 && <td style={{ padding: cell, textAlign: 'right', fontWeight: '500', color: row.costToDate ? (row.costToDate > 0 ? C.red : C.green) : C.textSecondary }}>{row.costToDate != null ? (row.costToDate > 0 ? '+' : '-') + fmt(row.costToDate) : '—'}</td>}
                       </tr>
                     ))}
                   </tbody>
                 </table>
+                {isMobile && days > 0 && (
+                  <p style={{ fontSize: '15px', color: C.textPrimary, margin: '1rem 0 0' }}>
+                    Cost to date: <strong style={{ color: m.daily.diff > 0 ? C.red : C.green }}>{m.daily.diff > 0 ? '+' : '-'}{fmt(m.daily.diff * days)}</strong>
+                  </p>
+                )}
               </div>
             )}
           </div>
