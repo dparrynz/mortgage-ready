@@ -1481,7 +1481,7 @@ const TopNav = ({ path, go, user, authLoading, onSignIn, onSignOut, onSavedScena
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef(null);
-  const isMobile = useWindowWidth() < 900;
+  const isMobile = useWindowWidth() < 1080; // the full menu needs about 1060px
   const moreActive = MORE_TOOLS.some(t => path.startsWith(TAB_PATHS[t.id]));
 
   useEffect(() => { setMenuOpen(false); setMoreOpen(false); }, [path]);
