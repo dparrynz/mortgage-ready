@@ -41,6 +41,13 @@ function linkifyFloodViewer(text) {
   ];
 }
 
+// Same names as the menu page and homepage
+const RELATED_NAMES = {
+  'Are You Ready?': 'Are you ready?',
+  'Deposit Sources': 'Deposit sources',
+  'Kāinga Ora Qualifying Quiz': 'Kāinga Ora quiz',
+};
+
 const PATH_OPTIONS = [
   { value: 'negotiation', label: 'Negotiation or deadline' },
   { value: 'auction', label: 'Auction' },
@@ -61,6 +68,31 @@ function findWhoInfo(chipLabel) {
 }
 
 
+// One line under the stage name: the first sentence of its short description,
+// or the first two if the first is only a few words.
+const STAGE_SUMMARIES = {
+  'Conditional period': 'The busiest stage. Each condition in your offer has a due date.',
+};
+function stageSummary(stage) {
+  if (STAGE_SUMMARIES[stage.title]) return STAGE_SUMMARIES[stage.title];
+  const [first, second] = stage.desc.split(/(?<=[.?])\s+/);
+  return first.length < 30 && second ? `${first} ${second}` : first;
+}
+
+// Keeps the page short: the to-dos show first and the rest opens on a tap.
+// Native <details>, so the text stays in the page for search engines.
+function More({ title, open, children }) {
+  return (
+    <details className="journey-more" open={open} style={{ borderTop: `1px solid ${C.borderLight}` }}>
+      <summary style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', minHeight: '56px', cursor: 'pointer', fontSize: '17px', fontWeight: 600, color: C.navy, listStyle: 'none' }}>
+        {title}
+        <i className="ti ti-chevron-down" aria-hidden="true" style={{ fontSize: '22px', color: C.sky, flexShrink: 0 }} />
+      </summary>
+      <div style={{ padding: '0.25rem 0 1.25rem' }}>{children}</div>
+    </details>
+  );
+}
+
 // A small picture for each person in "Who's involved"
 const WHO_ICONS = {
   'Mortgage adviser': <><circle cx="12" cy="8" r="3.5" /><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" /><path d="M15.5 4.5h4v3h-2l-1.5 1.3V7.5" /></>,
@@ -80,22 +112,6 @@ function WhoIcon({ name }) {
     <span style={{ width: '46px', height: '46px', borderRadius: '14px', background: '#EAF1FE', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={C.sky} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths}</svg>
     </span>
-  );
-}
-
-// Progress wheel with the percentage in the middle
-function ProgressRing({ pct, size = 84 }) {
-  const stroke = 9;
-  const r = (size - stroke) / 2;
-  const circ = 2 * Math.PI * r;
-  return (
-    <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Journey progress">
-      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#DCE6F5" strokeWidth={stroke} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={C.red} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - pct / 100)} style={{ transition: 'stroke-dashoffset 0.3s' }} />
-      </svg>
-      <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: C.headingFont, fontSize: size > 70 ? '21px' : '17px', fontWeight: 700, color: C.navy }}>{pct}%</span>
-    </div>
   );
 }
 
@@ -133,14 +149,13 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
   const [selectedStage, setSelectedStage] = useState(0);
   const stageTopRef = useRef(null);
   useScrollToTopOnChange(stageTopRef, selectedStage);
-  const [expandedFullText, setExpandedFullText] = useState(false);
   const [checklist, setChecklist] = useState({});
   const [loaded, setLoaded] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const kd = useKeyDates(user);
 
   const stages = useMemo(() => journeyStagesForPath(path), [path]);
-  const usedAnchors = useMemo(() => new Set(), [path, selectedStage, expandedFullText]);
+  const usedAnchors = useMemo(() => new Set(), [path, selectedStage]);
 
   // Load saved progress: localStorage first (instant, works logged out),
   // then Supabase if signed in (overrides, since that's the source of truth
@@ -167,8 +182,6 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
     try { localStorage.setItem(LS_KEY, JSON.stringify(checklist)); } catch {}
     if (user) supabase.saveJourneyProgress(checklist);
   }, [checklist, loaded, user]);
-
-  useEffect(() => { setExpandedFullText(false); }, [selectedStage, path]);
 
   // Ticks are keyed by the to-do wording so they carry across both paths
   const toggleTodo = (stageIdx, todoIdx) => {
@@ -211,73 +224,70 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
     <SegmentedToggle options={PATH_OPTIONS} value={path} onChange={(v) => { setPath(v); setSelectedStage((s) => Math.min(s, stages.length - 1)); }} />
   );
 
-  const label = { fontSize: '12px', fontWeight: '700', color: C.textSecondary, textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 0.6rem' };
+  const navBtn = { minHeight: '52px', padding: '0.6rem 1.4rem', borderRadius: '10px', fontSize: '17px', fontWeight: 600, cursor: 'pointer' };
 
   // Everything about the selected stage. Shown on the right on desktop, and
   // opened in place under the stage name on phones.
   const stageDetail = (
-    <div ref={stageTopRef}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '1.1rem' }}>
-        <h2 style={{ fontSize: isMobile ? '19px' : '22px', fontWeight: 700, color: C.navy, margin: 0, display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <span style={{ width: '42px', height: '42px', borderRadius: '12px', background: C.inputBg, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><StageIcon title={stage.title} size={22} /></span>
-          {stage.title}
-        </h2>
-        <span style={{ fontSize: '13px', fontWeight: 600, color: C.accent, background: C.inputBg, borderRadius: '999px', padding: '0.3rem 0.75rem' }}>{stage.time}</span>
-      </div>
+    <div ref={isMobile ? undefined : stageTopRef} key={`${path}-${selectedStage}`}>
+      {!isMobile && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: '0.25rem 1rem', marginBottom: '0.4rem' }}>
+          <h2 style={{ fontFamily: C.headingFont, fontSize: '32px', fontWeight: 700, lineHeight: 1.15, color: C.navy, margin: 0 }}>{stage.title}</h2>
+          <span style={{ fontSize: '16px', color: C.textSecondary }}>{stage.time}</span>
+        </div>
+      )}
+      <p style={{ fontSize: '17px', lineHeight: 1.55, color: C.textSecondary, margin: '0 0 1.25rem' }}>{stageSummary(stage)}</p>
 
       {/* To-dos */}
-      <div style={{ background: C.inputBg, borderRadius: '16px', padding: '1rem 1.1rem', marginBottom: '1rem' }}>
-        <p style={label}>Your to-dos</p>
+      <div style={{ background: C.inputBg, borderRadius: '16px', padding: isMobile ? '1rem' : '1.25rem 1.4rem', marginBottom: '1.25rem' }}>
+        <h3 style={{ fontSize: '17px', fontWeight: 600, color: C.navy, margin: '0 0 0.35rem' }}>Your to-dos</h3>
         {stage.todos.map((todo, ti) => {
           const checkboxId = `journey-todo-${path}-${selectedStage}-${ti}`;
           const done = isTodoDone(selectedStage, ti);
           return (
-            <label key={ti} htmlFor={checkboxId} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem', padding: '0.45rem 0', cursor: 'pointer' }}>
-              <input id={checkboxId} type="checkbox" checked={done} onChange={() => toggleTodo(selectedStage, ti)} style={{ marginTop: '2px', width: '18px', height: '18px', flexShrink: 0, cursor: 'pointer', accentColor: C.red }} />
-              <span style={{ fontSize: '15px', color: done ? C.textMuted : C.navy, textDecoration: done ? 'line-through' : 'none', lineHeight: 1.5 }}>{linkifyFloodViewer(todo)}</span>
+            <label key={ti} htmlFor={checkboxId} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.8rem', padding: '0.6rem 0', cursor: 'pointer' }}>
+              <input id={checkboxId} type="checkbox" checked={done} onChange={() => toggleTodo(selectedStage, ti)} style={{ margin: '1px 0 0', width: '22px', height: '22px', flexShrink: 0, cursor: 'pointer', accentColor: C.sky }} />
+              <span style={{ fontSize: '17px', color: done ? C.textSecondary : C.navy, textDecoration: done ? 'line-through' : 'none', lineHeight: 1.5 }}>{linkifyFloodViewer(todo)}</span>
             </label>
           );
         })}
       </div>
 
       {showKeyDatesPrompt && <KeyDatesPrompt onStart={kd.startEditing} auction={path === 'auction'} />}
-      {showPreapprovalPrompt && <PreapprovalPrompt kd={kd} />}
       {!keyDatesAtTop && kd.editing && keyDatesPanel}
 
       {/* The detail, in bullet points */}
           {fullText && (
-            <div>
-              {(
-                <div style={{ marginBottom: '1.25rem' }}>
-                  <p style={label}>What happens</p>
+            <More title="What happens" open={!isMobile}>
+                <div>
                   {fullText.paragraphs.map((p, i) => (
-                    <p key={`p-${i}`} style={{ fontSize: '15px', color: C.textSecondary, lineHeight: 1.65, margin: '0 0 0.75rem' }}>
+                    <p key={`p-${i}`} style={{ fontSize: '16px', color: C.textSecondary, lineHeight: 1.6, margin: '0 0 0.75rem' }}>
                       {linkifyGlossaryTerms(p, JOURNEY_GLOSSARY_LINKS, usedAnchors, onNavigate)}
                     </p>
                   ))}
                   {fullText.list && (
                     <ul style={{ margin: '0 0 0.75rem', paddingLeft: '1.25rem' }}>
                       {fullText.list.map((item, i) => (
-                        <li key={i} style={{ fontSize: '15px', color: C.textSecondary, lineHeight: 1.65, marginBottom: '0.35rem' }}>
+                        <li key={i} style={{ fontSize: '16px', color: C.textSecondary, lineHeight: 1.6, marginBottom: '0.35rem' }}>
                           {linkifyGlossaryTerms(item, JOURNEY_GLOSSARY_LINKS, usedAnchors, onNavigate)}
                         </li>
                       ))}
                     </ul>
                   )}
                   {fullText.paragraphs2 && fullText.paragraphs2.map((p, i) => (
-                    <p key={`p2-${i}`} style={{ fontSize: '15px', color: C.textSecondary, lineHeight: 1.65, margin: '0 0 0.75rem' }}>{p}</p>
+                    <p key={`p2-${i}`} style={{ fontSize: '16px', color: C.textSecondary, lineHeight: 1.6, margin: '0 0 0.75rem' }}>{p}</p>
                   ))}
                   {fullText.list2 && (
                     <ul style={{ margin: '0 0 0.75rem', paddingLeft: '1.25rem' }}>
                       {fullText.list2.map((item, i) => (
-                        <li key={i} style={{ fontSize: '15px', color: C.textSecondary, lineHeight: 1.65, marginBottom: '0.35rem' }}>
+                        <li key={i} style={{ fontSize: '16px', color: C.textSecondary, lineHeight: 1.6, marginBottom: '0.35rem' }}>
                           {linkifyGlossaryTerms(item, JOURNEY_GLOSSARY_LINKS, usedAnchors, onNavigate)}
                         </li>
                       ))}
                     </ul>
                   )}
                   {fullText.floodViewerLink && (
-                    <p style={{ fontSize: '15px', color: C.textSecondary, lineHeight: 1.65, margin: '0 0 0.75rem' }}>
+                    <p style={{ fontSize: '16px', color: C.textSecondary, lineHeight: 1.6, margin: '0 0 0.75rem' }}>
                       In Auckland, the{' '}
                       <a href={FLOOD_VIEWER_URL} target="_blank" rel="noopener noreferrer" style={{ color: C.accent, textDecoration: 'underline' }}>
                         Auckland Flood Viewer
@@ -286,7 +296,7 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
                     </p>
                   )}
                   {fullText.depositSourcesLink && (
-                    <p style={{ fontSize: '15px', color: C.textSecondary, lineHeight: 1.65, margin: '0 0 0.75rem' }}>
+                    <p style={{ fontSize: '16px', color: C.textSecondary, lineHeight: 1.6, margin: '0 0 0.75rem' }}>
                       See the{' '}
                       <a
                         href={`${PLAYBOOK_ROOT}/deposit-sources#bank-vs-seller-deposit`}
@@ -299,18 +309,17 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
                     </p>
                   )}
                   {fullText.trailing && fullText.trailing.map((p, i) => (
-                    <p key={`t-${i}`} style={{ fontSize: '15px', color: C.textSecondary, lineHeight: 1.65, margin: 0 }}>
+                    <p key={`t-${i}`} style={{ fontSize: '16px', color: C.textSecondary, lineHeight: 1.6, margin: 0 }}>
                       {linkifyGlossaryTerms(p, JOURNEY_GLOSSARY_LINKS, usedAnchors, onNavigate)}
                     </p>
                   ))}
                 </div>
-              )}
-            </div>
+            </More>
           )}
 
       {/* Who's involved */}
-      <p style={label}>Who's involved</p>
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(220px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
+      <More title="Who's involved">
+      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(220px, 1fr))', gap: '0.75rem', marginBottom: '0.75rem' }}>
         {stage.who.map((w) => {
           const info = findWhoInfo(w);
           return (
@@ -318,39 +327,41 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.6rem' }}>
                 {info && <WhoIcon name={info.who} />}
                 <div style={{ minWidth: 0 }}>
-                  <p style={{ fontSize: '15px', fontWeight: 700, color: C.navy, margin: 0 }}>{info ? info.who : w}</p>
-                  {info && <span style={{ fontSize: '12px', fontWeight: 600, color: C.textSecondary }}>Works for {info.worksFor.charAt(0).toLowerCase() + info.worksFor.slice(1)}</span>}
+                  <p style={{ fontSize: '16px', fontWeight: 600, color: C.navy, margin: 0 }}>{info ? info.who : w}</p>
+                  {info && <span style={{ fontSize: '14px', color: C.textSecondary }}>Works for {info.worksFor.charAt(0).toLowerCase() + info.worksFor.slice(1)}</span>}
                 </div>
               </div>
-              {info && <p style={{ fontSize: '14px', color: C.textSecondary, lineHeight: 1.55, margin: '0 0 0.5rem' }}>{info.does}</p>}
-              {info && <p style={{ fontSize: '13px', color: C.navy, margin: 0 }}><strong>Rough cost:</strong> {info.cost}</p>}
+              {info && <p style={{ fontSize: '15px', color: C.textSecondary, lineHeight: 1.55, margin: '0 0 0.5rem' }}>{info.does}</p>}
+              {info && <p style={{ fontSize: '15px', lineHeight: 1.5, color: C.navy, margin: 0 }}><strong>Rough cost:</strong> {info.cost}</p>}
             </div>
           );
         })}
       </div>
-      <p style={{ fontSize: '12px', color: C.textMuted, fontStyle: 'italic', margin: '-0.4rem 0 1rem' }}>Costs are a rough guide only.</p>
+        <p style={{ fontSize: '14px', color: C.textSecondary, margin: 0 }}>Costs are a rough guide only.</p>
+      </More>
 
       {/* Related */}
       {stage.related && stage.related.length > 0 && (
-        <div style={{ background: '#EAF1FE', borderRadius: '16px', padding: '1rem 1.1rem', marginBottom: '1rem' }}>
-          <p style={label}>Helpful for this stage</p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-            {stage.related.map((label2) => (
-              <button key={label2} type="button" onClick={() => goRelated(label2)} style={{ fontSize: '14px', fontWeight: 600, color: C.accent, background: 'white', border: 'none', borderRadius: '10px', padding: '0.55rem 0.9rem', cursor: 'pointer' }}>
-                {label2} →
+        <More title="Helpful tools and guides">
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+            {stage.related.map((name) => (
+              <button key={name} type="button" onClick={() => goRelated(name)} style={{ minHeight: '46px', fontSize: '16px', fontWeight: 600, color: '#0F5DB0', background: C.inputBg, border: 'none', borderRadius: '10px', padding: '0.5rem 1rem', cursor: 'pointer' }}>
+                {RELATED_NAMES[name] || name}
               </button>
             ))}
           </div>
-        </div>
+        </More>
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', marginTop: '1.25rem' }}>
-        <button type="button" onClick={() => setSelectedStage((s) => Math.max(0, s - 1))} disabled={selectedStage === 0} style={{ ...secondaryBtn, border: `1px solid ${C.borderLight}`, opacity: selectedStage === 0 ? 0.4 : 1, cursor: selectedStage === 0 ? 'not-allowed' : 'pointer' }}>
-          Back
-        </button>
-        <button type="button" onClick={() => setSelectedStage((s) => Math.min(stages.length - 1, s + 1))} disabled={selectedStage === stages.length - 1} style={{ ...primaryBtn, opacity: selectedStage === stages.length - 1 ? 0.4 : 1, cursor: selectedStage === stages.length - 1 ? 'not-allowed' : 'pointer' }}>
-          Next stage
-        </button>
+      {showPreapprovalPrompt && <More title="Pre-approved? Get a reminder before it runs out"><PreapprovalPrompt kd={kd} /></More>}
+
+      <div style={{ borderTop: `1px solid ${C.borderLight}`, display: 'flex', justifyContent: 'space-between', gap: '0.75rem', paddingTop: '1.25rem' }}>
+        {selectedStage > 0
+          ? <button type="button" onClick={() => setSelectedStage((s) => s - 1)} style={{ ...navBtn, background: 'white', color: C.navy, border: `1px solid ${C.navy}` }}>Back</button>
+          : <span />}
+        {selectedStage < stages.length - 1 && (
+          <button type="button" onClick={() => setSelectedStage((s) => s + 1)} style={{ ...navBtn, background: C.red, color: 'white', border: 'none' }}>{isMobile ? 'Next stage' : `Next: ${stages[selectedStage + 1].title}`}</button>
+        )}
       </div>
     </div>
   );
@@ -363,27 +374,27 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
         const complete = isStageComplete(i);
         const last = i === stages.length - 1;
         return (
-          <li key={i} style={{ position: 'relative' }}>
-            {!last && <span aria-hidden="true" style={{ position: 'absolute', left: '27px', top: '50px', bottom: '-6px', width: '2px', background: complete ? C.red : '#D5E0F2' }} />}
+          <li key={i} ref={isMobile && selected ? stageTopRef : undefined} style={{ position: 'relative' }}>
+            {!last && !(isMobile && selected) && <span aria-hidden="true" style={{ position: 'absolute', left: '27px', top: '50px', bottom: '-6px', width: '2px', background: complete ? C.sky : '#D5E0F2' }} />}
             <button
               type="button"
               onClick={() => setSelectedStage(i)}
               aria-current={selected ? 'step' : undefined}
               style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.5rem 0.6rem', margin: '0 0 6px', borderRadius: '14px', border: 'none', background: selected ? '#EAF1FE' : 'transparent', cursor: 'pointer', textAlign: 'left', position: 'relative' }}
             >
-              <span style={{ width: '40px', height: '40px', borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: complete ? C.red : selected ? C.accent : 'white', border: complete || selected ? 'none' : `2px solid #D5E0F2` }}>
+              <span style={{ width: '40px', height: '40px', borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: complete ? C.sky : selected ? C.navy : 'white', border: complete || selected ? 'none' : `2px solid #D5E0F2` }}>
                 {complete
                   ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
                   : <StageIcon title={s.title} size={19} colour={selected ? 'white' : C.sky} />}
               </span>
               <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
-                <span style={{ fontSize: '15px', fontWeight: selected ? 700 : 600, color: C.navy, lineHeight: 1.3 }}>{i + 1}. {s.title}</span>
-                <span style={{ fontSize: '12px', color: C.textSecondary }}>{s.time}</span>
+                <span style={{ fontSize: '17px', fontWeight: 600, color: C.navy, lineHeight: 1.3 }}>{i + 1}. {s.title}</span>
+                <span style={{ fontSize: '14px', color: C.textSecondary }}>{s.time}</span>
               </span>
-              {isMobile && <span aria-hidden="true" style={{ color: C.accent, fontSize: '20px' }}>{selected ? '−' : '+'}</span>}
+              {isMobile && !selected && <i className="ti ti-chevron-down" aria-hidden="true" style={{ fontSize: '22px', color: C.sky }} />}
             </button>
             {isMobile && selected && (
-              <div style={{ margin: '0.25rem 0 1.25rem', padding: '1rem', border: `1px solid ${C.borderLight}`, borderRadius: '16px', background: 'white', position: 'relative', zIndex: 1 }}>{stageDetail}</div>
+              <div style={{ margin: '0.25rem 0 1.5rem', padding: '0.25rem 0 0', background: 'white', position: 'relative', zIndex: 1 }}>{stageDetail}</div>
             )}
           </li>
         );
@@ -391,21 +402,20 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
     </ol>
   );
 
-  const progressCard = (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', background: C.inputBg, borderRadius: '18px', padding: '1rem', marginBottom: '1.25rem' }}>
-      <ProgressRing pct={progressPct} size={isMobile ? 72 : 84} />
-      <div>
-        <p style={{ margin: '0 0 0.2rem', fontSize: '15px', fontWeight: 700, color: C.navy }}>{progressPct === 100 ? 'All done!' : 'Your progress'}</p>
-        <p style={{ margin: 0, fontSize: '13px', color: C.textSecondary, lineHeight: 1.45 }}>{doneTodos} of {totalTodos} to-dos ticked off</p>
+  const progressBar = (
+    <div style={{ marginBottom: '1.5rem' }}>
+      <p style={{ margin: '0 0 0.5rem', fontSize: '16px', color: C.navy }}><strong>{doneTodos} of {totalTodos}</strong> to-dos done</p>
+      <div role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100} aria-label="Journey progress" style={{ height: '10px', borderRadius: '5px', background: '#DCE6F5', overflow: 'hidden' }}>
+        <div style={{ width: `${progressPct}%`, height: '100%', background: C.sky, transition: 'width 0.3s' }} />
       </div>
     </div>
   );
 
   const savePrompt = !user && (
-    <div style={{ marginTop: '1.25rem', background: C.navy, color: 'white', borderRadius: '18px', padding: '1.1rem' }}>
-      <p style={{ margin: '0 0 0.3rem', fontSize: '16px', fontWeight: 700 }}>Save your progress</p>
-      <p style={{ margin: '0 0 0.9rem', fontSize: '13px', color: '#C2CDE2', lineHeight: 1.5 }}>Your ticks are saved on this device for now. Create a free account to pick up where you left off on any device.</p>
-      <button type="button" onClick={() => setShowAuthModal(true)} style={{ ...primaryBtn, width: '100%' }}>Save my progress</button>
+    <div style={{ marginTop: '1.25rem', background: C.navy, color: 'white', borderRadius: '16px', padding: '1.25rem' }}>
+      <p style={{ margin: '0 0 0.3rem', fontSize: '17px', fontWeight: 600 }}>Save your progress</p>
+      <p style={{ margin: '0 0 1rem', fontSize: '15px', color: '#DCE6F5', lineHeight: 1.5 }}>Your ticks are saved on this device for now. Create a free account to pick up on any device.</p>
+      <button type="button" onClick={() => setShowAuthModal(true)} style={{ ...navBtn, width: '100%', background: 'white', color: C.navy, border: 'none', fontSize: '16px' }}>Save my progress</button>
     </div>
   );
 
@@ -413,11 +423,12 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
     <div>
       <PlaybookHeader title="Your journey" onExit={onExit} onBackToHub={onBackToHub} />
       <PlaybookCard style={{ padding: isMobile ? '1.25rem' : '2rem' }}>
+        <style>{'.journey-more summary::-webkit-details-marker{display:none}.journey-more[open] summary i{transform:rotate(180deg)}'}</style>
         {/* Top: how it's being sold */}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem 1.25rem', marginBottom: '1.5rem' }}>
           {pathToggle}
-          <p style={{ margin: 0, fontSize: '14px', color: C.textSecondary, lineHeight: 1.5, flex: '1 1 260px' }}>
-            Pick how the home is being sold. Your ticks carry across both, so nothing is lost if you switch.
+          <p style={{ margin: 0, fontSize: '16px', color: C.textSecondary, lineHeight: 1.5, flex: '1 1 260px' }}>
+            How is the home being sold? You can switch any time and keep your ticks.
           </p>
         </div>
 
@@ -425,14 +436,14 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
 
         {isMobile ? (
           <>
-            {progressCard}
+            {progressBar}
             {stageList}
             {savePrompt}
           </>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: '290px minmax(0, 1fr)', gap: '2rem', alignItems: 'start' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: windowWidth < 960 ? '240px minmax(0, 1fr)' : '290px minmax(0, 1fr)', gap: '2rem', alignItems: 'start' }}>
             <div>
-              {progressCard}
+              {progressBar}
               {stageList}
               {savePrompt}
             </div>

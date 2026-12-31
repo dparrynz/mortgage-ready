@@ -502,8 +502,9 @@ const SegmentedToggle = ({ options, value, onChange }) => (
         key={opt.value}
         type="button"
         onClick={() => onChange(opt.value)}
+        aria-pressed={value === opt.value}
         style={{
-          background: value === opt.value ? C.red : 'transparent',
+          background: value === opt.value ? C.sky : 'transparent',
           color: value === opt.value ? 'white' : C.textSecondary,
           border: 'none', fontWeight: value === opt.value ? '600' : '500',
           padding: '8px 16px',
@@ -512,7 +513,7 @@ const SegmentedToggle = ({ options, value, onChange }) => (
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: '8px',
-          fontSize: '13px',
+          fontSize: '15px',
           cursor: 'pointer',
           transition: 'all 0.15s',
           whiteSpace: 'nowrap',
