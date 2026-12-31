@@ -47,13 +47,13 @@ export const BOOKINGS_URL = 'https://bookings.cloud.microsoft/bookwithme/user/35
 
 export const TILES = [
   { id: 'journey', title: 'Start here: your journey', blurb: 'Every step of buying your first home, from pre-approval to keys, and who to call at each stage.', icon: 'ti-route', path: '/journey' },
-  { id: 'calculator', title: 'Know Your Numbers', blurb: 'Run the Borrow Checker calculator to see what you could borrow.', icon: 'ti-calculator', path: '/calculator' },
-  { id: 'are-you-ready', title: 'Are You Ready?', blurb: 'A quick self-check on where you stand right now.', icon: 'ti-checklist', path: '/are-you-ready' },
-  { id: 'deposit-sources', title: 'Deposit Sources', blurb: 'Where your deposit can actually come from.', icon: 'ti-wallet', path: '/deposit-sources' },
-  { id: 'costs-of-buying', title: 'Hidden Costs of Buying', blurb: 'What buying a home actually costs, beyond the deposit.', icon: 'ti-receipt', path: '/costs-of-buying' },
-  { id: 'kainga-ora', title: 'Kāinga Ora Explained', blurb: 'What the First Home Loan scheme actually means for you.', icon: 'ti-building-bank', path: '/kainga-ora' },
-  { id: 'kainga-ora-quiz', title: 'Kāinga Ora Qualifying Quiz', blurb: 'A fast read on whether you might be eligible.', icon: 'ti-clipboard-check', path: '/kainga-ora-quiz' },
-  { id: 'glossary', title: 'Jargon Glossary', blurb: 'First home buyer terms, in plain English.', icon: 'ti-book-2', path: '/glossary' },
+  { id: 'calculator', title: 'Borrow Checker', blurb: 'What you could borrow, in four short steps', icon: 'ti-calculator', path: '/calculator' },
+  { id: 'are-you-ready', title: 'Are you ready?', blurb: 'Five quick questions on where you are now', icon: 'ti-checklist', path: '/are-you-ready' },
+  { id: 'deposit-sources', title: 'Deposit sources', blurb: 'KiwiSaver, savings, family help or a mix', icon: 'ti-wallet', path: '/deposit-sources' },
+  { id: 'costs-of-buying', title: 'Hidden costs', blurb: 'What buying really costs, beyond the deposit', icon: 'ti-receipt', path: '/costs-of-buying' },
+  { id: 'kainga-ora', title: 'Kāinga Ora explained', blurb: 'The First Home Loan, in plain English', icon: 'ti-building-bank', path: '/kainga-ora' },
+  { id: 'kainga-ora-quiz', title: 'Kāinga Ora quiz', blurb: 'See if you might qualify', icon: 'ti-clipboard-check', path: '/kainga-ora-quiz' },
+  { id: 'glossary', title: 'Jargon glossary', blurb: 'First home buyer terms, made simple', icon: 'ti-book-2', path: '/glossary' },
   { id: 'book-a-call', title: 'Get Your Plan', blurb: 'Tell us a bit about you, or book a time to chat.', icon: 'ti-calendar-event', path: '/book-a-call' },
 ];
 
