@@ -303,7 +303,7 @@ const supabase = (() => {
     if (!res.ok) return { error: 'Your account could not be deleted. Please try again, or email dan@parryfs.com and we will do it for you.' };
     // The account is gone. Clear this device too: the sign-in and the copies
     // of key dates and journey ticks kept here for signed-out use.
-    for (const k of ['sb_session', 'fhp_key_dates_v1', 'fhp_journey_progress_v1']) {
+    for (const k of ['sb_session', 'fhp_key_dates_v1', 'fhp_journey_progress_v1', 'fhp_journey_stage_v1']) {
       try { localStorage.removeItem(k); } catch (e) {}
     }
     return { error: null };

@@ -10,35 +10,22 @@ import {
   JOURNEY_WHO_DOES_WHAT,
   JOURNEY_GLOSSARY_LINKS,
   FLOOD_VIEWER_URL,
+  JOURNEY_TODO_LINKS,
+  JOURNEY_STARTING_POINTS,
 } from './content.js';
 import { useKeyDates, KeyDatesPanel, KeyDatesPrompt, PreapprovalPrompt } from './KeyDates.jsx';
 import { hasOfferDates } from './keyDatesLogic.js';
 
 const LS_KEY = JOURNEY_PROGRESS_LS_KEY;
 
-// Links the phrase "flood viewer" (wherever it shows up in a to-do's text)
-// to the Auckland Flood Viewer, the same link used in the House hunting
-// stage's "Read more" text.
-function linkifyFloodViewer(text) {
-  const idx = text.toLowerCase().indexOf('flood viewer');
-  if (idx === -1) return text;
-  const before = text.slice(0, idx);
-  const match = text.slice(idx, idx + 'flood viewer'.length);
-  const after = text.slice(idx + 'flood viewer'.length);
-  return [
-    before,
-    <a
-      key="flood-viewer-link"
-      href={FLOOD_VIEWER_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={(e) => e.stopPropagation()}
-      style={{ color: C.accent, textDecoration: 'underline' }}
-    >
-      {match}
-    </a>,
-    after,
-  ];
+// The stage someone was last on, so they come back to the same place. Also
+// cleared by deleteMyAccount in ParryFSApp.jsx.
+const STAGE_LS_KEY = 'fhp_journey_stage_v1';
+function savedStage() {
+  try {
+    const n = parseInt(localStorage.getItem(STAGE_LS_KEY), 10);
+    return Number.isInteger(n) && n >= 0 ? n : null;
+  } catch { return null; }
 }
 
 // Same names as the menu page and homepage
@@ -117,6 +104,7 @@ function WhoIcon({ name }) {
 
 // One simple line icon per stage, picked from the stage title
 const STAGE_ICON_PATHS = [
+  ['getting ready', <><path d="M4 6.5 5.5 8 8 5M4 12.5 5.5 14 8 11M4 18.5 5.5 20 8 17" /><path d="M11.5 6.5H20M11.5 12.5H20M11.5 18.5H20" /></>],
   ['pre-approval', <><circle cx="12" cy="12" r="9" /><path d="M8.5 12.2l2.4 2.4 4.6-4.8" /></>],
   ['hunting', <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h8" /><circle cx="17" cy="17" r="3" /><path d="m19.2 19.2 2 2" /></>],
   ['homework', <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 3h6v3H9zM9 11h6M9 15h4" /></>],
@@ -146,7 +134,15 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
   const isMobile = windowWidth < 768;
 
   const [path, setPath] = useState('negotiation');
-  const [selectedStage, setSelectedStage] = useState(0);
+  const [selectedStage, setSelectedStageOnly] = useState(0);
+  const [askWhere, setAskWhere] = useState(false);
+  // Remember the stage whenever someone moves
+  const setSelectedStage = (next) => {
+    const n = typeof next === 'function' ? next(selectedStage) : next;
+    setSelectedStageOnly(n);
+    setAskWhere(false);
+    try { localStorage.setItem(STAGE_LS_KEY, String(n)); } catch {}
+  };
   const stageTopRef = useRef(null);
   useScrollToTopOnChange(stageTopRef, selectedStage);
   const [checklist, setChecklist] = useState({});
@@ -172,7 +168,17 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
         const { data } = await supabase.getJourneyProgress();
         if (data) merged = data;
       }
-      if (!cancelled) { setChecklist(normaliseJourneyProgress(merged)); setLoaded(true); }
+      if (cancelled) return;
+      const progress = normaliseJourneyProgress(merged);
+      setChecklist(progress);
+      setLoaded(true);
+      // Back where they left off, or ask new people where they're up to
+      const last = savedStage();
+      if (last !== null) setSelectedStageOnly(Math.min(last, journeyStagesForPath('negotiation').length - 1));
+      else if (Object.keys(progress.done).length) {
+        const next = journeyStagesForPath('negotiation').findIndex((st) => !st.todos.every((t) => progress.done[t]));
+        if (next > 0) setSelectedStageOnly(next);
+      } else setAskWhere(true);
     })();
     return () => { cancelled = true; };
   }, [user]);
@@ -194,11 +200,10 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
   };
 
   const isTodoDone = (stageIdx, todoIdx) => !!checklist.done?.[stages[stageIdx].todos[todoIdx]];
+  const doneIn = (stageIdx) => stages[stageIdx].todos.filter((_, ti) => isTodoDone(stageIdx, ti)).length;
   const isStageComplete = (stageIdx) => stages[stageIdx].todos.every((_, ti) => isTodoDone(stageIdx, ti));
 
-  const totalTodos = stages.reduce((sum, s) => sum + s.todos.length, 0);
-  const doneTodos = stages.reduce((sum, s, i) => sum + s.todos.filter((_, ti) => isTodoDone(i, ti)).length, 0);
-  const progressPct = totalTodos ? Math.round((doneTodos / totalTodos) * 100) : 0;
+  const stagesDone = stages.filter((_, i) => isStageComplete(i)).length;
 
   const stage = stages[selectedStage];
   const fullText = (path === 'auction' && JOURNEY_FULL_TEXT_AUCTION[selectedStage]) || JOURNEY_FULL_TEXT[selectedStage];
@@ -207,7 +212,7 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
   const offerStage = stages.findIndex((s) => /offer|auction day/i.test(s.title));
   const showKeyDatesPrompt = kd.loaded && !hasOfferDates(kd.dates) && !kd.editing && offerStage !== -1 && selectedStage >= offerStage;
   // Before the offer: a quick way to track when a pre-approval runs out
-  const showPreapprovalPrompt = kd.loaded && !kd.dates.preapproval && !hasOfferDates(kd.dates) && !kd.editing && offerStage !== -1 && selectedStage < offerStage;
+  const showPreapprovalPrompt = kd.loaded && !kd.dates.preapproval && !hasOfferDates(kd.dates) && !kd.editing && offerStage !== -1 && selectedStage > 0 && selectedStage < offerStage;
   const keyDatesPanel = (
     <KeyDatesPanel kd={kd} user={user} path={path} isMobile={isMobile} onSignIn={() => setShowAuthModal(true)} onNavigate={onNavigate} />
   );
@@ -221,7 +226,7 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
   };
 
   const pathToggle = (
-    <SegmentedToggle options={PATH_OPTIONS} value={path} onChange={(v) => { setPath(v); setSelectedStage((s) => Math.min(s, stages.length - 1)); }} />
+    <SegmentedToggle options={PATH_OPTIONS} value={path} onChange={setPath} />
   );
 
   const navBtn = { minHeight: '52px', padding: '0.6rem 1.4rem', borderRadius: '10px', fontSize: '17px', fontWeight: 600, cursor: 'pointer' };
@@ -240,18 +245,40 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
 
       {/* To-dos */}
       <div style={{ background: C.inputBg, borderRadius: '16px', padding: isMobile ? '1rem' : '1.25rem 1.4rem', marginBottom: '1.25rem' }}>
-        <h3 style={{ fontSize: '17px', fontWeight: 600, color: C.navy, margin: '0 0 0.35rem' }}>Your to-dos</h3>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '1rem', marginBottom: '0.35rem' }}>
+          <h3 style={{ fontSize: '17px', fontWeight: 600, color: C.navy, margin: 0 }}>Your to-dos</h3>
+          <span aria-live="polite" style={{ fontSize: '15px', color: C.textSecondary }}>{doneIn(selectedStage)} of {stage.todos.length} done</span>
+        </div>
         {stage.todos.map((todo, ti) => {
           const checkboxId = `journey-todo-${path}-${selectedStage}-${ti}`;
           const done = isTodoDone(selectedStage, ti);
+          const link = JOURNEY_TODO_LINKS[todo];
           return (
-            <label key={ti} htmlFor={checkboxId} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.8rem', padding: '0.6rem 0', cursor: 'pointer' }}>
+            <div key={todo} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.8rem', padding: '0.6rem 0' }}>
               <input id={checkboxId} type="checkbox" checked={done} onChange={() => toggleTodo(selectedStage, ti)} style={{ margin: '1px 0 0', width: '22px', height: '22px', flexShrink: 0, cursor: 'pointer', accentColor: C.sky }} />
-              <span style={{ fontSize: '17px', color: done ? C.textSecondary : C.navy, textDecoration: done ? 'line-through' : 'none', lineHeight: 1.5 }}>{linkifyFloodViewer(todo)}</span>
-            </label>
+              <div style={{ minWidth: 0 }}>
+                <label htmlFor={checkboxId} style={{ display: 'block', fontSize: '17px', color: done ? C.textSecondary : C.navy, textDecoration: done ? 'line-through' : 'none', lineHeight: 1.5, cursor: 'pointer' }}>{todo}</label>
+                {link && !done && (
+                  <a
+                    href={link.href || `${PLAYBOOK_ROOT}${link.path}`}
+                    onClick={(e) => { if (link.href || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onNavigate(link.path); }}
+                    style={{ display: 'inline-block', padding: '0.15rem 0 0.25rem', fontSize: '16px', fontWeight: 600, color: '#0F5DB0', textUnderlineOffset: '3px' }}
+                  >
+                    {link.label}
+                  </a>
+                )}
+              </div>
+            </div>
           );
         })}
       </div>
+
+      {isStageComplete(selectedStage) && (
+        <p role="status" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '17px', fontWeight: 600, color: C.navy, margin: '0 0 1.25rem' }}>
+          <i className="ti ti-circle-check-filled" aria-hidden="true" style={{ fontSize: '26px', color: C.sky }} />
+          {selectedStage < stages.length - 1 ? 'Stage done. On to the next one when you’re ready.' : 'All done. Congratulations on your new home!'}
+        </p>
+      )}
 
       {showKeyDatesPrompt && <KeyDatesPrompt onStart={kd.startEditing} auction={path === 'auction'} />}
       {!keyDatesAtTop && kd.editing && keyDatesPanel}
@@ -389,7 +416,7 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
               </span>
               <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
                 <span style={{ fontSize: '17px', fontWeight: 600, color: C.navy, lineHeight: 1.3 }}>{i + 1}. {s.title}</span>
-                <span style={{ fontSize: '14px', color: C.textSecondary }}>{s.time}</span>
+                <span style={{ fontSize: '14px', color: C.textSecondary }}>{complete ? 'Done' : doneIn(i) > 0 ? `${doneIn(i)} of ${s.todos.length} done` : s.time}</span>
               </span>
               {isMobile && !selected && <i className="ti ti-chevron-down" aria-hidden="true" style={{ fontSize: '22px', color: C.sky }} />}
             </button>
@@ -402,13 +429,28 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
     </ol>
   );
 
-  const progressBar = (
+  // Progress in stages, not to-dos, and only once there's something to show:
+  // "0 of 40" on a first visit looks like homework.
+  const progressBar = stagesDone > 0 && (
     <div style={{ marginBottom: '1.5rem' }}>
-      <p style={{ margin: '0 0 0.5rem', fontSize: '16px', color: C.navy }}><strong>{doneTodos} of {totalTodos}</strong> to-dos done</p>
-      <div role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100} aria-label="Journey progress" style={{ height: '10px', borderRadius: '5px', background: '#DCE6F5', overflow: 'hidden' }}>
-        <div style={{ width: `${progressPct}%`, height: '100%', background: C.sky, transition: 'width 0.3s' }} />
+      <p style={{ margin: '0 0 0.5rem', fontSize: '16px', color: C.navy }}><strong>{stagesDone} of {stages.length}</strong> stages done</p>
+      <div role="progressbar" aria-valuenow={stagesDone} aria-valuemin={0} aria-valuemax={stages.length} aria-label="Stages done" style={{ height: '10px', borderRadius: '5px', background: '#DCE6F5', overflow: 'hidden' }}>
+        <div style={{ width: `${(stagesDone / stages.length) * 100}%`, height: '100%', background: C.sky, transition: 'width 0.3s' }} />
       </div>
     </div>
+  );
+
+  // Asked once, so people start at the right stage instead of at the top
+  const whereCard = (
+    <section aria-labelledby="where-title" style={{ background: C.navy, color: 'white', borderRadius: '16px', padding: isMobile ? '1.25rem' : '1.75rem', marginBottom: '1.5rem' }}>
+      <h2 id="where-title" style={{ fontFamily: C.headingFont, fontSize: isMobile ? '24px' : '28px', fontWeight: 700, lineHeight: 1.15, margin: '0 0 0.4rem' }}>Where are you up to?</h2>
+      <p style={{ fontSize: '16px', lineHeight: 1.5, color: '#DCE6F5', margin: '0 0 1.1rem' }}>Pick one and we'll open the right stage.</p>
+      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, minmax(0, 1fr))', gap: '0.6rem' }}>
+        {JOURNEY_STARTING_POINTS.map((p) => (
+          <button key={p.label} type="button" onClick={() => setSelectedStage(p.stage)} style={{ minHeight: '52px', padding: '0.6rem 1rem', borderRadius: '10px', border: 'none', background: 'white', color: C.navy, fontSize: '16px', fontWeight: 600, lineHeight: 1.3, textAlign: 'left', cursor: 'pointer' }}>{p.label}</button>
+        ))}
+      </div>
+    </section>
   );
 
   const savePrompt = !user && (
@@ -424,12 +466,17 @@ export default function Journey({ onExit, onBackToHub, onNavigate }) {
       <PlaybookHeader title="Your journey" onExit={onExit} onBackToHub={onBackToHub} />
       <PlaybookCard style={{ padding: isMobile ? '1.25rem' : '2rem' }}>
         <style>{'.journey-more summary::-webkit-details-marker{display:none}.journey-more[open] summary i{transform:rotate(180deg)}'}</style>
+        {askWhere && whereCard}
+
         {/* Top: how it's being sold */}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem 1.25rem', marginBottom: '1.5rem' }}>
           {pathToggle}
           <p style={{ margin: 0, fontSize: '16px', color: C.textSecondary, lineHeight: 1.5, flex: '1 1 260px' }}>
             How is the home being sold? You can switch any time and keep your ticks.
           </p>
+          {!askWhere && loaded && (
+            <button type="button" onClick={() => setAskWhere(true)} style={{ border: 'none', background: 'none', padding: '0.5rem 0', color: '#0F5DB0', fontSize: '16px', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: '3px', cursor: 'pointer' }}>Find my stage</button>
+          )}
         </div>
 
         {keyDatesAtTop && keyDatesPanel}
