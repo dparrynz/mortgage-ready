@@ -3,7 +3,7 @@ title: "Pre-approved, so why is finance still a condition?"
 description: Pre-approval is based on you, not the house. Here's what it covers, how long it lasts, and why your offer usually still needs a finance condition.
 date: 2027-01-01
 guide: journey
-draft: true
+draft: false
 ---
 Pre-approval (also called conditional approval) tells you how much a lender is prepared to lend **you**, based on your income, savings, debts and spending. What it can't do is approve a property you haven't found yet. Until the bank has looked at the actual home, your loan isn't confirmed, which is why most offers still include a finance condition.
 
