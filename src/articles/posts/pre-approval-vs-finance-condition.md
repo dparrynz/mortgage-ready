@@ -58,7 +58,7 @@ Leaving it out makes your offer stronger, but you'd be taking the risk yourself.
 - any valuation the bank needs has been done and supports the price
 - you have room in your deposit to cover a valuation shortfall
 
-At **auction**, you don't get a choice. The winning bid is unconditional, so your lender needs to have approved the property, and often the valuation, before auction day. Our article on [how to make an offer that wins](/articles/how-to-make-an-offer-on-a-house) covers how conditions affect your chances.
+At **auction**, you don't get a choice. The winning bid is unconditional, so your lender needs to have approved the property, and often the valuation, before auction day. In place of a signed agreement, the bank will want to see the **auction's particulars and conditions of sale**, so ask the agent for a copy early and send it to your adviser (and your lawyer) well before the auction. Our article on [how to make an offer that wins](/articles/how-to-make-an-offer-on-a-house) covers how conditions affect your chances.
 
 ## Why does timing matter in summer?
 
