@@ -15,6 +15,7 @@ To pre-approve you, a lender checks your side of the deal: income, employment, d
 
 Those conditions usually include things like:
 
+- a copy of the signed **sale and purchase agreement** for the property you're buying
 - the property being **acceptable to the bank** and meeting its lending criteria
 - a **satisfactory valuation**, if the bank asks for one
 - **no material change** to your finances before the loan is drawn down
@@ -25,7 +26,9 @@ Pre-approval sets your price range and shows agents and sellers you're serious. 
 
 ## Why does the bank still need to see the property?
 
-The home is the bank's security, so it wants to know it's worth what you're paying and that it could be sold if something went wrong. Once you've found a property, the bank will usually ask for a copy of the signed sale and purchase agreement, and may also want a valuation, the LIM, or other details.
+The home is the bank's security, so it wants to know it's worth what you're paying and that it could be sold if something went wrong.
+
+That's why the bank will want to see the **signed sale and purchase agreement** before it confirms your loan. Because the property is being offered as security, the bank needs to see exactly what you've agreed to: the price, the settlement date, the conditions, the deposit and the chattels. It may also want a valuation, the LIM, or other details.
 
 A few things can change the bank's answer at this stage:
 
@@ -45,7 +48,7 @@ Lenders can also change their criteria during that time, for example how they tr
 
 A finance condition in the sale and purchase agreement gives you a set number of working days (often ten) to get unconditional approval for that property. If the bank won't lend, you can cancel the agreement and get your deposit back.
 
-It isn't a free exit, though. Under the current standard agreement (updated in April 2026), a buyer who cancels because finance couldn't be arranged must give a **reasonable explanation of the steps they took** to arrange it. Keep a record of your application and the bank's response, and get the property details to your adviser as soon as your offer is accepted.
+It isn't a free exit, though. Under the current standard agreement (updated in April 2026), a buyer who cancels because finance couldn't be arranged must give a **reasonable explanation of the steps they took** to arrange it. Keep a record of your application and the bank's response, and send the signed sale and purchase agreement to your adviser as soon as your offer is accepted, so the bank can start its checks straight away.
 
 ## When could you skip the finance condition?
 
