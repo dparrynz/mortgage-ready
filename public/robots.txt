@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://www.parryfs.com/sitemap.xml
+Sitemap: https://www.firsthomeplaybook.co.nz/sitemap.xml

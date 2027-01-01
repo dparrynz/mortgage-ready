@@ -15,7 +15,7 @@
     <script type="text/javascript">
         // Owner opt-out: open the site once with ?notrack=1 and this browser is
         // remembered and never tracked (Clarity or Cloudflare). ?notrack=0 undoes it.
-        // Tracking also only runs on parryfs.com itself (see "live" below).
+        // Tracking also only runs on firsthomeplaybook.co.nz itself (see "live" below).
         (function () {
             var off = false, changed = null;
             try {
@@ -30,7 +30,7 @@
                 }
             } catch (e) {}
             // Only track the live site, never Vercel previews or local builds.
-            var live = /^(www\.)?parryfs\.com$/.test(location.hostname);
+            var live = /^(www\.)?(firsthomeplaybook\.co\.nz|parryfs\.com)$/.test(location.hostname);
             window.__pfsNoTrack = off || !live;
             if (changed) {
                 window.addEventListener('load', function () {
@@ -79,7 +79,7 @@
           <p style="color:#5C6B85;margin:0">Includes the Borrow Checker, guides to deposits, hidden costs and Kāinga Ora, and a step by step journey from pre-approval to keys.</p>
         </main>
         <footer style="text-align:center;font-size:13px;color:#8494AC;padding:2rem 1rem">
-          First Home Playbook and Borrow Checker · parryfs.com · General information only · <a href="/privacy" style="color:#8494AC">Privacy Policy</a> · <a href="/terms" style="color:#8494AC">Terms of Use</a>
+          First Home Playbook and Borrow Checker · firsthomeplaybook.co.nz · General information only · <a href="/privacy" style="color:#8494AC">Privacy Policy</a> · <a href="/terms" style="color:#8494AC">Terms of Use</a>
         </footer>
       </div>
     <!--/static-shell--></div>

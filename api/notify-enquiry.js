@@ -10,7 +10,12 @@
 
 const NOTIFY_TO = 'dparry@mikepero.co.nz';
 const FROM = 'First Home Playbook <noreply@parryfs.com>';
-const ALLOWED_ORIGINS = ['https://parryfs.com', 'https://www.parryfs.com'];
+// parryfs.com is the old address. It redirects to the new one, but stays allowed
+// so a page someone already had open can still send its form.
+const ALLOWED_ORIGINS = [
+  'https://firsthomeplaybook.co.nz', 'https://www.firsthomeplaybook.co.nz',
+  'https://parryfs.com', 'https://www.parryfs.com',
+];
 
 const LIMITS = { name: 100, phone: 40, email: 200, bestTime: 200, comment: 2000 };
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
