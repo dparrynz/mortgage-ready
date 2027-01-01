@@ -13,7 +13,7 @@ function fakeWindow(path) {
   const noop = () => {};
   const storage = { getItem: () => null, setItem: noop, removeItem: noop, clear: noop };
   return {
-    location: { pathname: path, hash: '', search: '', href: `https://parryfs.com${path}`, origin: 'https://parryfs.com' },
+    location: { pathname: path, hash: '', search: '', href: `https://firsthomeplaybook.co.nz${path}`, origin: 'https://firsthomeplaybook.co.nz' },
     innerWidth: 1280,
     innerHeight: 800,
     addEventListener: noop,

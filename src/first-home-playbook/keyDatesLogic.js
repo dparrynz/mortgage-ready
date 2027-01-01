@@ -386,7 +386,7 @@ export function buildIcs(dates) {
       `DTSTART;VALUE=DATE:${compact(g.date)}`,
       `DTEND;VALUE=DATE:${compact(nextDay(g.date))}`,
       `SUMMARY:${esc(title)}`,
-      `DESCRIPTION:${esc(`Before this date:\n${todo}\n\nAlways confirm your dates with your solicitor.\nhttps://www.parryfs.com/first-home-playbook/journey`)}`,
+      `DESCRIPTION:${esc(`Before this date:\n${todo}\n\nAlways confirm your dates with your solicitor.\nhttps://www.firsthomeplaybook.co.nz/first-home-playbook/journey`)}`,
       'TRANSP:TRANSPARENT',
       'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`${title} in ${remindDaysFor(g)} days`)}`, `TRIGGER:-P${remindDaysFor(g) - 1}DT15H`, 'END:VALARM',
       'END:VEVENT',

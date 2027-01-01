@@ -1031,7 +1031,7 @@ const PRIVACY_POLICY_CONTENT = ({ onNavigate }) => (
     <p><strong>Parry Financial Services</strong><br />Last updated: December 2026</p>
 
     <h4 style={{ color: C.textPrimary, marginTop: '1.5rem' }}>1. Introduction</h4>
-    <p>Parry Financial Services ("we", "us", "our") operates the mortgage calculator tools and First Home Playbook available at parryfs.com, and runs lead forms on Facebook and Instagram. We are committed to protecting your personal information in accordance with the New Zealand Privacy Act 2020.</p>
+    <p>Parry Financial Services ("we", "us", "our") operates the mortgage calculator tools and First Home Playbook available at firsthomeplaybook.co.nz, and runs lead forms on Facebook and Instagram. We are committed to protecting your personal information in accordance with the New Zealand Privacy Act 2020.</p>
     <p>This policy explains what information we collect, why we collect it, how we use it, and your rights regarding that information.</p>
 
     <h4 style={{ color: C.textPrimary, marginTop: '1.5rem' }}>2. Who We Are</h4>
@@ -1133,10 +1133,10 @@ const PRIVACY_POLICY_CONTENT = ({ onNavigate }) => (
     </ul>
 
     <h4 style={{ color: C.textPrimary, marginTop: '1.5rem' }}>12. Disclaimer</h4>
-    <p>The calculators on parryfs.com are provided for general information purposes only. They do not constitute financial advice and do not create an adviser/client relationship. Results are estimates based on information you provide and typical bank lending criteria, which may differ from actual bank decisions. For personalised financial advice, please contact a licensed mortgage adviser.</p>
+    <p>The calculators on firsthomeplaybook.co.nz are provided for general information purposes only. They do not constitute financial advice and do not create an adviser/client relationship. Results are estimates based on information you provide and typical bank lending criteria, which may differ from actual bank decisions. For personalised financial advice, please contact a licensed mortgage adviser.</p>
 
     <h4 style={{ color: C.textPrimary, marginTop: '1.5rem' }}>13. Changes to This Policy</h4>
-    <p>We may update this policy from time to time. Continued use of parryfs.com after changes are posted constitutes acceptance of the updated policy. Registered users will be notified of significant changes by email.</p>
+    <p>We may update this policy from time to time. Continued use of firsthomeplaybook.co.nz after changes are posted constitutes acceptance of the updated policy. Registered users will be notified of significant changes by email.</p>
 
     <h4 style={{ color: C.textPrimary, marginTop: '1.5rem' }}>14. Complaints</h4>
     <p>Contact us first at <strong>dan@parryfs.com</strong>. If unsatisfied, you may contact the <strong>Office of the Privacy Commissioner</strong>:</p>
@@ -1147,7 +1147,7 @@ const PRIVACY_POLICY_CONTENT = ({ onNavigate }) => (
     </ul>
 
     <p style={{ marginTop: '1.5rem', paddingTop: '1rem', borderTop: `1px solid ${C.borderLight}`, fontSize: '12px' }}>
-      Parry Financial Services | parryfs.com | dan@parryfs.com | <LegalLink to="terms" onNavigate={onNavigate}>Terms of Use</LegalLink>
+      Parry Financial Services | firsthomeplaybook.co.nz | dan@parryfs.com | <LegalLink to="terms" onNavigate={onNavigate}>Terms of Use</LegalLink>
     </p>
   </div>
 );
@@ -1170,7 +1170,7 @@ const TERMS_OF_USE_CONTENT = ({ onNavigate }) => (
     <p><strong>Parry Financial Services</strong><br />Last updated: October 2026</p>
 
     <h4 style={{ color: C.textPrimary, marginTop: '1.5rem' }}>1. About the Tool</h4>
-    <p>The mortgage calculator tools and First Home Playbook at parryfs.com (the "Tool") are provided by Parry Financial Services ("we", "us", "our") in New Zealand. By signing in or using the Tool, you agree to these terms. If you do not agree, please do not use the Tool.</p>
+    <p>The mortgage calculator tools and First Home Playbook at firsthomeplaybook.co.nz (the "Tool") are provided by Parry Financial Services ("we", "us", "our") in New Zealand. By signing in or using the Tool, you agree to these terms. If you do not agree, please do not use the Tool.</p>
 
     <h4 style={{ color: C.textPrimary, marginTop: '1.5rem' }}>2. General information only</h4>
     <p>The Tool provides general estimates and information only. It is not financial advice, a credit assessment, a loan offer or a pre-approval. Results are based on the information you enter and on assumptions that may differ from any lender's actual policies, which change often. Your real borrowing capacity will depend on a lender's full assessment of your circumstances. If you would like personalised advice, please contact us to arrange a conversation. Personalised advice is only provided after we have assessed your situation directly.</p>
@@ -1208,7 +1208,7 @@ function PrivacyPage({ onBack, onNavigate }) {
   return (
     <div>
       <button onClick={onBack} style={{ background: 'none', border: 'none', color: C.blue, cursor: 'pointer', fontSize: '14px', fontWeight: '500', padding: 0, marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
-        <i className="ti ti-arrow-left" /> Back to parryfs.com
+        <i className="ti ti-arrow-left" /> Back to firsthomeplaybook.co.nz
       </button>
       <div style={card}>
         <h1 style={{ fontSize: '24px', fontWeight: '600', margin: '0 0 1.5rem', color: C.textPrimary }}>Privacy Policy</h1>
@@ -1222,7 +1222,7 @@ function TermsPage({ onBack, onNavigate }) {
   return (
     <div>
       <button onClick={onBack} style={{ background: 'none', border: 'none', color: C.blue, cursor: 'pointer', fontSize: '14px', fontWeight: '500', padding: 0, marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
-        <i className="ti ti-arrow-left" /> Back to parryfs.com
+        <i className="ti ti-arrow-left" /> Back to firsthomeplaybook.co.nz
       </button>
       <div style={card}>
         <h1 style={{ fontSize: '24px', fontWeight: '600', margin: '0 0 1.5rem', color: C.textPrimary }}>Terms of Use</h1>
@@ -3913,7 +3913,7 @@ export default function App({ prerender = false }) { // eslint-disable-line no-u
         {activeTab !== 'home' && renderTab()}
         {activeTab !== 'home' && activeTab !== 'articles' && <RelatedArticles path={path} go={go} />}
         <p style={{ textAlign: 'center', fontSize: '13px', color: C.textMuted, marginTop: '2rem' }}>
-          First Home Playbook and Borrow Checker · parryfs.com · General information only · <a href="/privacy" onClick={e => { e.preventDefault(); handleSetActiveTab('privacy'); }} style={{ color: C.textMuted, fontSize: '13px', textDecoration: 'underline' }}>Privacy Policy</a> · <a href="/terms" onClick={e => { e.preventDefault(); handleSetActiveTab('terms'); }} style={{ color: C.textMuted, fontSize: '13px', textDecoration: 'underline' }}>Terms of Use</a>
+          First Home Playbook and Borrow Checker · firsthomeplaybook.co.nz · General information only · <a href="/privacy" onClick={e => { e.preventDefault(); handleSetActiveTab('privacy'); }} style={{ color: C.textMuted, fontSize: '13px', textDecoration: 'underline' }}>Privacy Policy</a> · <a href="/terms" onClick={e => { e.preventDefault(); handleSetActiveTab('terms'); }} style={{ color: C.textMuted, fontSize: '13px', textDecoration: 'underline' }}>Terms of Use</a>
         </p>
       </div>
 

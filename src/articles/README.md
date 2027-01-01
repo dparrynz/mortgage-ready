@@ -2,7 +2,7 @@
 
 Each article is one Markdown file in `posts/`. The file name becomes the web
 address, so `posts/seller-deposit-vs-bank-deposit.md` appears at
-`parryfs.com/articles/seller-deposit-vs-bank-deposit`. Keep names short,
+`firsthomeplaybook.co.nz/articles/seller-deposit-vs-bank-deposit`. Keep names short,
 lower case, with words joined by hyphens, and matching what people search for.
 
 ## The details block

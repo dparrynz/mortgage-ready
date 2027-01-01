@@ -20,7 +20,7 @@ const SUPABASE_URL = 'https://cpwbixddgcyingntsxci.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwd2JpeGRkZ2N5aW5nbnRzeGNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYwNjgzMjksImV4cCI6MjEwMTY0NDMyOX0.-K5k0pyWV_piJCdcwQUiAzUND-PM35VOXSZSaBSbP6g';
 const FROM = 'First Home Playbook <noreply@parryfs.com>';
 const REPLY_TO = 'dan@parryfs.com';
-const JOURNEY_URL = 'https://www.parryfs.com/first-home-playbook/journey?utm_source=reminder&utm_medium=email&utm_campaign=key_dates';
+const JOURNEY_URL = 'https://www.firsthomeplaybook.co.nz/first-home-playbook/journey?utm_source=reminder&utm_medium=email&utm_campaign=key_dates';
 const TIME_ZONE = 'Pacific/Auckland';
 const MAX_EMAILS_PER_RUN = 90; // stays inside Resend's free daily allowance
 

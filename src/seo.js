@@ -12,9 +12,9 @@
 
 import { ARTICLES, ARTICLES_ROOT } from './articles/index.js';
 
-// The live site redirects parryfs.com to www.parryfs.com (Vercel), so www is
+// The live site redirects firsthomeplaybook.co.nz to www.firsthomeplaybook.co.nz (Vercel), so www is
 // the address Google indexes. Canonical links and the sitemap must match it.
-export const SITE_URL = 'https://www.parryfs.com';
+export const SITE_URL = 'https://www.firsthomeplaybook.co.nz';
 export const SITE_NAME = 'First Home Playbook';
 
 const brand = (title) => `${title} | ${SITE_NAME}`;
@@ -124,12 +124,12 @@ export const SEO_PAGES = {
   // Legal
   '/privacy': {
     title: 'Privacy Policy | Parry Financial Services',
-    description: 'How Parry Financial Services collects, uses and protects your personal information when you use the parryfs.com mortgage calculators and First Home Playbook.',
+    description: 'How Parry Financial Services collects, uses and protects your personal information when you use the firsthomeplaybook.co.nz mortgage calculators and First Home Playbook.',
     priority: 0.2,
   },
   '/terms': {
     title: 'Terms of Use | Parry Financial Services',
-    description: 'The terms that apply when you use the parryfs.com mortgage calculators and First Home Playbook, provided by Parry Financial Services in New Zealand.',
+    description: 'The terms that apply when you use the firsthomeplaybook.co.nz mortgage calculators and First Home Playbook, provided by Parry Financial Services in New Zealand.',
     priority: 0.2,
   },
 };
